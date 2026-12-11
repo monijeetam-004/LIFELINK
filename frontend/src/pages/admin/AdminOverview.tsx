@@ -34,6 +34,8 @@ import { ADMIN_NAV, ACCOUNT_NAV } from "./adminNav";
 import MobileNavDrawer from "../../components/MobileNavDrawer";
 import { useLiveFallbackInterval } from "../../lib/realtime";
 import { useInFlightIds } from "../../lib/inflight";
+import { Icon } from "../../components/ui/Icon";
+import GettingStarted from "../../components/GettingStarted";
 
 function timeAgo(iso: string): string {
   const s = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
@@ -124,11 +126,7 @@ export default function AdminOverview() {
       <aside className="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest z-40 flex flex-col justify-between shadow-level-1 hidden lg:flex">
         <div className="flex flex-col">
           <div className="h-16 px-space-6 flex items-center gap-space-3">
-            <div className="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center shadow-level-1">
-              <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-[22px]">
-                shield_with_heart
-              </span>
-            </div>
+            <img alt="" aria-hidden="true" className="w-8 h-8" src="/brand/lifelink-logo.svg" />
             <div className="flex flex-col">
               <span className="font-headline-sm text-headline-sm text-on-surface leading-none">
                 LifeLink
@@ -145,7 +143,7 @@ export default function AdminOverview() {
               </span>
             </div>
             {ADMIN_NAV.map((n) => (
-              <Link
+              <Link viewTransition
                 key={n.path}
                 to={n.path}
                 aria-current={location.pathname === n.path ? "page" : undefined}
@@ -155,7 +153,7 @@ export default function AdminOverview() {
                     : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
                 }`}
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">{n.icon}</span>
+                <Icon name={n.icon} className="text-[20px]" />
                 <span>{n.label}</span>
               </Link>
             ))}
@@ -165,13 +163,13 @@ export default function AdminOverview() {
               </span>
             </div>
             {ACCOUNT_NAV.map((n) => (
-              <Link
+              <Link viewTransition
                 key={n.path}
                 to={n.path}
                 className="flex items-center justify-between gap-space-3 px-space-3 py-space-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-label-lg text-label-lg"
               >
                 <span className="flex items-center gap-space-3">
-                  <span aria-hidden="true" className="material-symbols-outlined text-[20px]">{n.icon}</span>
+                  <Icon name={n.icon} className="text-[20px]" />
                   <span>{n.label}</span>
                 </span>
                 {n.path === "/notifications" && unread > 0 && (
@@ -186,7 +184,7 @@ export default function AdminOverview() {
         <div className="p-space-4 space-y-space-2">
           <div className="flex items-center gap-space-3 p-space-3 rounded-lg bg-surface-container-low">
             <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0">
-              <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-[18px]">verified_user</span>
+              <Icon name="verified_user" className="text-on-primary text-[18px]" />
             </div>
             <div className="flex flex-col min-w-0 flex-1">
               <span className="font-label-md text-label-md text-on-surface font-semibold truncate">
@@ -205,11 +203,12 @@ export default function AdminOverview() {
             {logoutBusy ? (
               <Loader2 className="h-[18px] w-[18px] animate-spin" />
             ) : (
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">logout</span>
+              <Icon name="logout" className="text-[18px]" />
             )}
             <span className="font-label-md text-label-md">Log out</span>
           </button>
-        </div>
+        <span data-account-slot="own" aria-hidden="true" className="block h-0" />
+</div>
       </aside>
 
       <MobileNavDrawer
@@ -226,7 +225,7 @@ export default function AdminOverview() {
           <>
             <div className="flex items-center gap-space-3 p-space-3 rounded-lg bg-surface-container-low">
               <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0">
-                <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-[18px]">verified_user</span>
+                <Icon name="verified_user" className="text-on-primary text-[18px]" />
               </div>
               <div className="flex flex-col min-w-0 flex-1">
                 <span className="font-label-md text-label-md text-on-surface font-semibold truncate">
@@ -243,7 +242,7 @@ export default function AdminOverview() {
               disabled={logoutBusy}
               className="w-full flex items-center gap-space-3 px-space-3 py-space-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-error transition-all disabled:opacity-60"
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">logout</span>
+              <Icon name="logout" className="text-[18px]" />
               <span className="font-label-md text-label-md">Log out</span>
             </button></>
         }
@@ -255,7 +254,7 @@ export default function AdminOverview() {
           <div className="flex items-center gap-space-3 min-w-0">
             <button
               type="button"
-              onClick={() => setMobileNavOpen(true)}
+              onClick={() => setMobileNavOpen(true)} data-mobile-nav-trigger
               aria-label="Open navigation menu"
               className="lg:hidden p-2 -ml-2 rounded-full text-on-surface-variant hover:bg-surface-container-low shrink-0"
             >
@@ -286,7 +285,7 @@ export default function AdminOverview() {
                 </span>
               </div>
               <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0">
-                <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-[18px]">person</span>
+                <Icon name="person" className="text-on-primary text-[18px]" />
               </div>
             </div>
           </div>
@@ -294,11 +293,12 @@ export default function AdminOverview() {
 
         <main className="relative lg:pt-16 bg-background w-full min-h-screen px-space-4 sm:px-space-6 lg:px-space-8 py-space-6">
           <div className="flex flex-col w-full gap-space-6 pb-space-12">
+            <GettingStarted />
             {/* Command bar */}
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-space-4 bg-surface-container-lowest p-space-6 rounded-xl shadow-level-1">
               <div className="flex items-center gap-space-4">
                 <div className="w-12 h-12 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-level-1 shrink-0">
-                  <span aria-hidden="true" className="material-symbols-outlined text-[26px]">emergency_home</span>
+                  <Icon name="emergency_home" className="text-[26px]" />
                 </div>
                 <div className="flex flex-col">
                   <span className="font-headline-md text-headline-md text-on-surface">
@@ -317,7 +317,7 @@ export default function AdminOverview() {
                   aria-disabled="true"
                   className="flex items-center gap-space-2 px-space-4 py-2 rounded-full bg-surface-container font-label-md text-label-md text-on-surface-variant cursor-not-allowed opacity-60"
                 >
-                  <span aria-hidden="true" className="material-symbols-outlined text-[18px]">tune</span>
+                  <Icon name="tune" className="text-[18px]" />
                   <span>Filter</span>
                 </button>
                 <button
@@ -327,7 +327,7 @@ export default function AdminOverview() {
                   aria-disabled="true"
                   className="flex items-center gap-space-2 px-space-5 py-2.5 rounded-full bg-primary-container text-on-primary font-label-lg text-label-lg cursor-not-allowed opacity-60"
                 >
-                  <span aria-hidden="true" className="material-symbols-outlined text-[18px]">campaign</span>
+                  <Icon name="campaign" className="text-[18px]" />
                   <span>Broadcast Alert</span>
                 </button>
               </div>
@@ -340,7 +340,7 @@ export default function AdminOverview() {
                   Total User Ecosystem
                 </span>
                 <div className="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary">
-                  <span aria-hidden="true" className="material-symbols-outlined text-[22px]">group</span>
+                  <Icon name="group" className="text-[22px]" />
                 </div>
                 {userStats.isLoading && (
                   <p className="font-body-sm text-body-sm text-on-surface-variant">Loading…</p>
@@ -372,7 +372,7 @@ export default function AdminOverview() {
                   Recent Blood Requests
                 </span>
                 <div className="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary">
-                  <span aria-hidden="true" className="material-symbols-outlined text-[22px]">emergency_home</span>
+                  <Icon name="emergency_home" className="text-[22px]" />
                 </div>
                 {bloodRequests.isLoading && (
                   <p className="font-body-sm text-body-sm text-on-surface-variant">Loading…</p>
@@ -402,7 +402,7 @@ export default function AdminOverview() {
                   Active Emergencies
                 </span>
                 <div className="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary">
-                  <span aria-hidden="true" className="material-symbols-outlined text-[22px]">sos</span>
+                  <Icon name="sos" className="text-[22px]" />
                 </div>
                 {activeEmergencies.isLoading && (
                   <p className="font-body-sm text-body-sm text-on-surface-variant">Loading…</p>
@@ -427,7 +427,7 @@ export default function AdminOverview() {
                   Pending Verifications
                 </span>
                 <div className="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary">
-                  <span aria-hidden="true" className="material-symbols-outlined text-[22px]">assignment_late</span>
+                  <Icon name="assignment_late" className="text-[22px]" />
                 </div>
                 {pendingVerifications.isLoading && (
                   <p className="font-body-sm text-body-sm text-on-surface-variant">Loading…</p>
@@ -455,7 +455,7 @@ export default function AdminOverview() {
                   <div className="flex items-center justify-between gap-space-3">
                     <div className="flex items-center gap-space-3">
                       <div className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary-container">
-                        <span aria-hidden="true" className="material-symbols-outlined text-[20px]">assignment_turned_in</span>
+                        <Icon name="assignment_turned_in" className="text-[20px]" />
                       </div>
                       <div>
                         <h2 className="font-title-lg text-title-lg text-on-surface">
@@ -466,12 +466,12 @@ export default function AdminOverview() {
                         </p>
                       </div>
                     </div>
-                    <Link
+                    <Link viewTransition
                       to="/admin/verifications"
                       className="hidden sm:flex items-center gap-1 font-label-lg text-label-lg text-secondary hover:underline shrink-0"
                     >
                       Open queue
-                      <span aria-hidden="true" className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                      <Icon name="arrow_forward" className="text-[18px]" />
                     </Link>
                   </div>
                   {triageVerifications.isLoading && (
@@ -502,7 +502,7 @@ export default function AdminOverview() {
                               {timeAgo(v.created_at)}
                             </span>
                           </div>
-                          <Link
+                          <Link viewTransition
                             to="/admin/verifications"
                             className="font-label-md text-label-md text-secondary hover:underline shrink-0"
                           >
@@ -517,7 +517,7 @@ export default function AdminOverview() {
                 <div className="flex flex-col rounded-xl bg-surface-container-lowest shadow-level-1 p-space-6 gap-space-4">
                   <div className="flex items-center gap-space-3">
                     <div className="w-8 h-8 rounded-lg bg-secondary-fixed flex items-center justify-center text-secondary">
-                      <span aria-hidden="true" className="material-symbols-outlined text-[20px]">hub</span>
+                      <Icon name="hub" className="text-[20px]" />
                     </div>
                     <div>
                       <h2 className="font-title-lg text-title-lg text-on-surface">System Health</h2>
@@ -630,7 +630,7 @@ export default function AdminOverview() {
                           failed, {health.data.rq.workers} worker(s)
                         </span>
                       </div>
-                      <Link
+                      <Link viewTransition
                         to="/admin/transport-routes"
                         className="font-label-sm text-label-sm text-secondary hover:underline mt-1"
                       >
@@ -652,7 +652,7 @@ export default function AdminOverview() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-space-3">
                       <div className="w-8 h-8 rounded-lg bg-primary-fixed flex items-center justify-center text-primary">
-                        <span aria-hidden="true" className="material-symbols-outlined text-[20px]">notifications</span>
+                        <Icon name="notifications" className="text-[20px]" />
                       </div>
                       <div>
                         <h2 className="font-title-lg text-title-lg text-on-surface">Your Notifications</h2>
@@ -732,7 +732,7 @@ export default function AdminOverview() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-space-3">
                       <div className="w-8 h-8 rounded-lg bg-primary-fixed flex items-center justify-center text-primary">
-                        <span aria-hidden="true" className="material-symbols-outlined text-[20px]">history_edu</span>
+                        <Icon name="history_edu" className="text-[20px]" />
                       </div>
                       <div>
                         <h2 className="font-title-lg text-title-lg text-on-surface">System Audit Feed</h2>
@@ -784,7 +784,7 @@ export default function AdminOverview() {
                     aria-disabled="true"
                     className="w-full py-2 rounded-lg bg-surface-container font-label-md text-label-md text-on-surface-variant flex items-center justify-center gap-space-2 cursor-not-allowed opacity-60"
                   >
-                    <span aria-hidden="true" className="material-symbols-outlined text-[16px]">download</span>
+                    <Icon name="download" className="text-[16px]" />
                     <span>Export audit log (CSV)</span>
                   </button>
                 </div>

@@ -38,6 +38,8 @@ import {
 import FulfillmentProgress, { remainingUnits } from "../../components/FulfillmentProgress";
 import DonorShortlistPanel from "../../components/DonorShortlistPanel";
 import { useAuth } from "../../lib/auth";
+import { Icon } from "../../components/ui/Icon";
+import { TypingDots } from "../../components/ui/motion";
 
 const STATUS_STYLE: Record<BloodRequestStatus, string> = {
   PENDING: "bg-surface-container-high text-on-surface",
@@ -159,7 +161,7 @@ export default function RequestManagementDetail() {
         <HospitalSubNav title="Request not found" />
         <main className="px-4 sm:px-6 py-10 text-center text-on-surface-variant">
           No request id was given.{" "}
-          <Link to="/hospital" className="text-secondary hover:underline">
+          <Link viewTransition to="/hospital" className="text-secondary hover:underline">
             Back to Hospital Operations
           </Link>
         </main>
@@ -183,7 +185,7 @@ export default function RequestManagementDetail() {
         {req.isError && (
           <div className="rounded-xl border border-border-subtle bg-surface-container-lowest p-8 text-center">
             <p className="text-error text-body-sm mb-2">{toApiError(req.error).detail}</p>
-            <Link to="/hospital" className="text-secondary hover:underline text-body-sm">
+            <Link viewTransition to="/hospital" className="text-secondary hover:underline text-body-sm">
               Back to Hospital Operations
             </Link>
           </div>
@@ -300,7 +302,7 @@ export default function RequestManagementDetail() {
                       {respond.isPending ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
-                        <span aria-hidden="true" className="material-symbols-outlined text-[18px]">{a.icon}</span>
+                        <Icon name={a.icon} className="text-[18px]" />
                       )}
                       {a.status[0] + a.status.slice(1).toLowerCase()}
                     </button>
@@ -424,7 +426,7 @@ export default function RequestManagementDetail() {
 
               {candidates.isLoading && (
                 <div className="flex items-center gap-2 text-on-surface-variant py-6 justify-center">
-                  <Loader2 className="h-4 w-4 animate-spin" /> Scanning…
+                  <TypingDots label="Scanning…" />
                 </div>
               )}
               {candidates.isError && (

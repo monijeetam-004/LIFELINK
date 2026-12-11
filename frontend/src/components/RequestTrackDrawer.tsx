@@ -17,6 +17,8 @@ import {
 import FulfillmentProgress from "./FulfillmentProgress";
 import DonorShortlistPanel from "./DonorShortlistPanel";
 import { useAuth } from "../lib/auth";
+import { Icon } from "./ui/Icon";
+import { TypingDots } from "./ui/motion";
 
 const STATUS_STYLE: Record<BloodRequestStatus, string> = {
   PENDING: "bg-surface-container-high text-on-surface",
@@ -125,7 +127,7 @@ export default function RequestTrackDrawer({
 
           {req.filed_by_family && (
             <p className="flex items-center gap-1.5 text-xs font-semibold text-secondary bg-secondary/10 rounded-full px-3 py-1 w-fit">
-              <span aria-hidden="true" className="material-symbols-outlined text-[14px]">group</span>
+              <Icon name="group" className="text-[14px]" />
               Requested by family member{req.requester_name ? ` · ${req.requester_name}` : ""}
             </p>
           )}
@@ -189,7 +191,7 @@ export default function RequestTrackDrawer({
                 </span>
               )}
             </h4>
-            {candidates.isLoading && <p className="text-sm text-on-surface-variant">Scanning…</p>}
+            {candidates.isLoading && <p className="text-sm text-on-surface-variant"><TypingDots label="Scanning compatible donors…" /></p>}
             {candidates.data && candidates.data.candidates.length === 0 && (
               <p className="text-sm text-on-surface-variant">No available compatible donors right now.</p>
             )}

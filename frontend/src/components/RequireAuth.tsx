@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import type { Role } from "../lib/types";
 import AccountMenu from "./AccountMenu";
+import FeedbackLauncher from "./FeedbackLauncher";
 import AccessDenied from "../pages/errors/AccessDenied";
 
 /**
@@ -52,6 +53,7 @@ export default function RequireAuth({
     <>
       {children}
       <AccountMenu />
+      <FeedbackLauncher />
     </>
   );
 }

@@ -1,0 +1,17 @@
+# gitleaks configuration (security audit, December 2026).
+#
+# Extends the default ruleset. The only allowlisted path is detect-secrets'
+# own baseline file, which stores *hashes* of reviewed findings -- gitleaks
+# reads those hashes as "generic API keys", so every scan would otherwise
+# report ~190 false positives and hide anything real.
+#
+# Historical note: four QA logs once contained expired, test-key-signed
+# certificate download tokens. They were redacted in the working tree; the
+# old values remain in git history but are useless (expired, and signed with
+# the CI-only SECRET_KEY that never reaches production).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "detect-secrets baseline stores hashes, not secrets"
+paths = ['''^\.secrets\.baseline$''']

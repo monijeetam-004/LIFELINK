@@ -232,7 +232,7 @@ _stop = False
 #: deadline-monitor service reads its age (final external validation: the
 #: image's HTTP health check made this non-HTTP service report "unhealthy").
 HEARTBEAT_ENV = "DEADLINE_MONITOR_HEARTBEAT"
-DEFAULT_HEARTBEAT = "/tmp/lifelink-deadline-monitor.heartbeat"  # noqa: S108 - container-local
+DEFAULT_HEARTBEAT = "/tmp/lifelink-deadline-monitor.heartbeat"  # noqa: S108  # nosec B108  (container-local liveness file)
 
 
 def _beat() -> None:

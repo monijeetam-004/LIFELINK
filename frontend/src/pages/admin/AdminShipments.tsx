@@ -39,6 +39,7 @@ import { ReconcilePanel } from "../hospital/Shipments";
 
 import { ADMIN_NAV, ACCOUNT_NAV } from "./adminNav";
 import MobileNavDrawer from "../../components/MobileNavDrawer";
+import { Icon } from "../../components/ui/Icon";
 
 const STATUS_FILTERS: { label: string; value: ShipmentStatus | undefined }[] = [
   { label: "All", value: undefined },
@@ -113,9 +114,7 @@ export default function AdminShipments() {
       <aside className="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest z-40 flex flex-col justify-between shadow-level-1 hidden lg:flex">
         <div className="flex flex-col">
           <div className="h-16 px-space-6 flex items-center gap-space-3">
-            <div className="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center shadow-level-1">
-              <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-[22px]">shield_with_heart</span>
-            </div>
+            <img alt="" aria-hidden="true" className="w-8 h-8" src="/brand/lifelink-logo.svg" />
             <div className="flex flex-col">
               <span className="font-headline-sm text-headline-sm text-on-surface leading-none">LifeLink</span>
               <span className="font-label-sm text-label-sm text-secondary tracking-wider font-semibold uppercase mt-space-1">
@@ -130,7 +129,7 @@ export default function AdminShipments() {
               </span>
             </div>
             {ADMIN_NAV.map((n) => (
-              <Link
+              <Link viewTransition
                 key={n.path}
                 to={n.path}
                 aria-current={location.pathname === n.path ? "page" : undefined}
@@ -140,7 +139,7 @@ export default function AdminShipments() {
                     : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
                 }`}
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">{n.icon}</span>
+                <Icon name={n.icon} className="text-[20px]" />
                 <span>{n.label}</span>
               </Link>
             ))}
@@ -150,12 +149,12 @@ export default function AdminShipments() {
               </span>
             </div>
             {ACCOUNT_NAV.map((n) => (
-              <Link
+              <Link viewTransition
                 key={n.path}
                 to={n.path}
                 className="flex items-center gap-space-3 px-space-3 py-space-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-label-lg text-label-lg"
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">{n.icon}</span>
+                <Icon name={n.icon} className="text-[20px]" />
                 <span>{n.label}</span>
               </Link>
             ))}
@@ -164,7 +163,7 @@ export default function AdminShipments() {
         <div className="p-space-4 space-y-space-2">
           <div className="flex items-center gap-space-3 p-space-3 rounded-lg bg-surface-container-low">
             <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0">
-              <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-[18px]">verified_user</span>
+              <Icon name="verified_user" className="text-on-primary text-[18px]" />
             </div>
             <div className="flex flex-col min-w-0 flex-1">
               <span className="font-label-md text-label-md text-on-surface font-semibold truncate">
@@ -178,10 +177,11 @@ export default function AdminShipments() {
             disabled={logoutBusy}
             className="w-full flex items-center gap-space-3 px-space-3 py-space-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-error transition-all disabled:opacity-60"
           >
-            {logoutBusy ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <span aria-hidden="true" className="material-symbols-outlined text-[18px]">logout</span>}
+            {logoutBusy ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <Icon name="logout" className="text-[18px]" />}
             <span className="font-label-md text-label-md">Log out</span>
           </button>
-        </div>
+        <span data-account-slot="own" aria-hidden="true" className="block h-0" />
+</div>
       </aside>
 
       <MobileNavDrawer
@@ -198,7 +198,7 @@ export default function AdminShipments() {
           <>
             <div className="flex items-center gap-space-3 p-space-3 rounded-lg bg-surface-container-low">
               <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0">
-                <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-[18px]">verified_user</span>
+                <Icon name="verified_user" className="text-on-primary text-[18px]" />
               </div>
               <div className="flex flex-col min-w-0 flex-1">
                 <span className="font-label-md text-label-md text-on-surface font-semibold truncate">
@@ -213,7 +213,7 @@ export default function AdminShipments() {
               disabled={logoutBusy}
               className="w-full flex items-center gap-space-3 px-space-3 py-space-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-error transition-all disabled:opacity-60"
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">logout</span>
+              <Icon name="logout" className="text-[18px]" />
               <span className="font-label-md text-label-md">Log out</span>
             </button>
           </>
@@ -225,7 +225,7 @@ export default function AdminShipments() {
           <div className="flex items-center gap-space-3 min-w-0">
             <button
               type="button"
-              onClick={() => setMobileNavOpen(true)}
+              onClick={() => setMobileNavOpen(true)} data-mobile-nav-trigger
               aria-label="Open navigation menu"
               className="lg:hidden p-2 -ml-2 rounded-full text-on-surface-variant hover:bg-surface-container-low shrink-0"
             >
@@ -250,7 +250,7 @@ export default function AdminShipments() {
                 </span>
               </div>
               <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0">
-                <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-[18px]">person</span>
+                <Icon name="person" className="text-on-primary text-[18px]" />
               </div>
             </div>
           </div>

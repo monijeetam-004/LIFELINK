@@ -17,6 +17,7 @@ import LivePageShell from "../components/live/LivePageShell";
 import { FeasibilityBadge } from "../components/live/PlanView";
 import { toApiError } from "../lib/api";
 import { useAuth } from "../lib/auth";
+import { StreamText } from "../components/ui/motion";
 import {
   handOffEmergencyPathway,
   listEmergencyPathways,
@@ -99,7 +100,7 @@ function PathwayCard({ p }: { p: StoredPathway }) {
       {p.explanation && p.explanation.length > 0 && (
         <details>
           <summary className="cursor-pointer text-body-sm">Why this plan</summary>
-          <ul className="list-disc pl-5 text-body-sm">{p.explanation.map((l, i) => <li key={i}>{l}</li>)}</ul>
+          <ul className="list-disc pl-5 text-body-sm">{p.explanation.map((l, i) => <li key={i}><StreamText text={l} /></li>)}</ul>
         </details>
       )}
     </article>

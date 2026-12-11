@@ -22,7 +22,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 
 import HospitalSubNav from "./HospitalSubNav";
-import DonorMap from "../../components/DonorMap";
+import DonorMap from "../../components/LazyDonorMap";
 import { toApiError } from "../../lib/api";
 import {
   BLOOD_LABEL,
@@ -31,6 +31,7 @@ import {
   type HospitalRequestItem,
   type MatchCandidate,
 } from "../../lib/domain";
+import { Icon } from "../../components/ui/Icon";
 
 type AvailFilter = "ALL" | "AVAILABLE" | "ACCEPTED";
 
@@ -60,7 +61,7 @@ function PrivacyBanner() {
   return (
     <div className="w-full bg-surface-container-high rounded-xl p-4 flex items-start gap-3 shadow-sm">
       <div className="w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0">
-        <span aria-hidden="true" className="material-symbols-outlined text-[20px]">shield_with_heart</span>
+        <Icon name="shield_with_heart" className="text-[20px]" />
       </div>
       <p className="font-body-sm text-body-sm text-on-surface-variant">
         <span className="font-bold text-on-surface">Donor identity is never shown to hospitals.</span>{" "}
@@ -104,7 +105,7 @@ function RequestPicker({ onPick }: { onPick: (id: string) => void }) {
       {q.data && q.data.length === 0 && (
         <div className="rounded-xl border border-border-subtle bg-surface-container-lowest p-8 text-center text-on-surface-variant">
           No open incoming requests right now.{" "}
-          <Link to="/hospital" className="text-secondary underline">
+          <Link viewTransition to="/hospital" className="text-secondary underline">
             Back to Hospital Operations
           </Link>
         </div>
@@ -133,7 +134,7 @@ function RequestPicker({ onPick }: { onPick: (id: string) => void }) {
                   {r.hospital_name ?? r.city ?? "No location given"}
                 </p>
                 <p className="text-[11px] text-on-surface-variant mt-2 flex items-center gap-1">
-                  <span aria-hidden="true" className="material-symbols-outlined text-[14px]">volunteer_activism</span>
+                  <Icon name="volunteer_activism" className="text-[14px]" />
                   {r.accepted_count} accepted so far
                 </p>
               </button>
@@ -208,9 +209,7 @@ function DirectoryForRequest({
         <div className="bg-surface-container-lowest rounded-xl p-4 shadow-sm border border-border-subtle flex flex-col gap-3">
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
-              <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-2.5 text-[20px] text-on-surface-variant">
-                search
-              </span>
+              <Icon name="search" className="absolute left-3 top-2.5 text-[20px] text-on-surface-variant" />
               <input
                 type="text"
                 aria-label="Search donor reference, blood type, or city"

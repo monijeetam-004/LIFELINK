@@ -30,6 +30,9 @@ import {
   type Urgency,
 } from "../../lib/domain";
 import { newIdempotencyKey } from "../../lib/idempotency";
+import { useSessionDraft } from "../../lib/drafts";
+import { track } from "../../lib/product";
+import { Icon } from "../../components/ui/Icon";
 
 const NAV = [
   { path: "/patient", icon: "dashboard", label: "Dashboard" },
@@ -73,7 +76,7 @@ function Stepper({ step }: { step: number }) {
                   : "bg-surface-container-high text-on-surface-variant"
             }`}
           >
-            {i < step ? <span aria-hidden="true" className="material-symbols-outlined text-[18px]">check</span> : i + 1}
+            {i < step ? <Icon name="check" className="text-[18px]" /> : i + 1}
           </div>
           <div className="min-w-0">
             <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider block">
@@ -91,14 +94,37 @@ export default function NewRequestGuidedFlow() {
   const location = useLocation();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const navigate = useNavigate();
-  const [step, setStep] = useState(0);
-  const [bloodType, setBloodType] = useState<BloodType | "">("");
-  const [units, setUnits] = useState(1);
-  const [urgency, setUrgency] = useState<Urgency>("ROUTINE");
-  const [hospital, setHospital] = useState("");
-  const [city, setCity] = useState("");
-  const [neededBy, setNeededBy] = useState("");
-  const [note, setNote] = useState("");
+  // Launch checklist (data persistence): the half-filled request survives a
+  // reload or a dropped connection for the rest of this tab's life, and is
+  // cleared on submit, on "start again" and on sign-out (lib/drafts.ts).
+  // The idempotency key travels with the draft, so re-sending after a
+  // reload can never create a duplicate request.
+  const [form, setForm, discardDraft, restoredDraft] = useSessionDraft("new-blood-request", {
+    step: 0,
+    bloodType: "" as BloodType | "",
+    units: 1,
+    urgency: "ROUTINE" as Urgency,
+    hospital: "",
+    city: "",
+    neededBy: "",
+    note: "",
+    idempotencyKey: newIdempotencyKey(),
+  });
+  const { step, bloodType, units, urgency, hospital, city, neededBy, note, idempotencyKey } = form;
+  type Form = typeof form;
+  const field =
+    <K extends keyof Form>(k: K) =>
+    (v: Form[K] | ((prev: Form[K]) => Form[K])) =>
+      setForm((f) => ({ ...f, [k]: typeof v === "function" ? (v as (p: Form[K]) => Form[K])(f[k]) : v }));
+  const setStep = field("step");
+  const setBloodType = field("bloodType");
+  const setUnits = field("units");
+  const setUrgency = field("urgency");
+  const setHospital = field("hospital");
+  const setCity = field("city");
+  const setNeededBy = field("neededBy");
+  const setNote = field("note");
+  const setIdempotencyKey = field("idempotencyKey");
   const [error, setError] = useState("");
   const [created, setCreated] = useState<BloodRequest | null>(null);
   const [trackId, setTrackId] = useState<string | null>(null);
@@ -111,13 +137,14 @@ export default function NewRequestGuidedFlow() {
   // retries of that same attempt, and only rotated on a real 409
   // idempotency-key conflict (i.e. the form changed since the key was
   // minted) -- never on an ordinary retry.
-  const [idempotencyKey, setIdempotencyKey] = useState(newIdempotencyKey);
 
   const create = useMutation({
     mutationFn: (body: CreateBloodRequestBody) => createBloodRequest(body),
     onSuccess: (r) => {
       setCreated(r);
       setError("");
+      discardDraft();
+      track("blood_request_submitted");
     },
     onError: (e) => {
       const apiError = toApiError(e);
@@ -155,17 +182,10 @@ export default function NewRequestGuidedFlow() {
   }
 
   function resetAll() {
-    setStep(0);
-    setBloodType("");
-    setUnits(1);
-    setUrgency("ROUTINE");
-    setHospital("");
-    setCity("");
-    setNeededBy("");
-    setNote("");
+    discardDraft();
+    setIdempotencyKey(newIdempotencyKey());
     setError("");
     setCreated(null);
-    setIdempotencyKey(newIdempotencyKey());
   }
 
   return (
@@ -173,7 +193,7 @@ export default function NewRequestGuidedFlow() {
       <aside className="hidden lg:flex flex-col h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-border-subtle z-50 overflow-y-auto">
         <div className="flex items-center gap-3 px-space-6 py-space-6">
           <div className="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center">
-            <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-[22px]">ecg_heart</span>
+            <Icon name="ecg_heart" className="text-on-primary text-[22px]" />
           </div>
           <div className="flex flex-col">
             <span className="font-title-md text-title-md text-on-surface leading-none">LifeLink</span>
@@ -184,7 +204,7 @@ export default function NewRequestGuidedFlow() {
         </div>
         <nav className="flex flex-col gap-space-1 px-space-3">
           {NAV.map((n) => (
-            <Link
+            <Link viewTransition
               key={n.path}
               to={n.path}
               className={`flex items-center gap-space-3 px-space-3 py-space-2 rounded-lg transition-all font-body-md text-body-md ${
@@ -193,12 +213,13 @@ export default function NewRequestGuidedFlow() {
                   : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
               }`}
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[20px]">{n.icon}</span>
+              <Icon name={n.icon} className="text-[20px]" />
               <span>{n.label}</span>
             </Link>
           ))}
         </nav>
-      </aside>
+      <div data-account-slot className="mt-auto border-t border-outline-variant p-3" />
+</aside>
 
       <MobileNavDrawer
         open={mobileNavOpen}
@@ -214,7 +235,7 @@ export default function NewRequestGuidedFlow() {
           <div className="flex items-center gap-space-3 min-w-0">
             <button
               type="button"
-              onClick={() => setMobileNavOpen(true)}
+              onClick={() => setMobileNavOpen(true)} data-mobile-nav-trigger
               aria-label="Open navigation menu"
               className="lg:hidden p-2 -ml-2 rounded-full text-on-surface-variant hover:bg-surface-container-low shrink-0"
             >
@@ -222,7 +243,7 @@ export default function NewRequestGuidedFlow() {
             </button>
             <h1 className="font-title-lg text-title-lg text-on-surface truncate">New Blood Request</h1>
           </div>
-          <Link to="/patient" className="font-label-md text-label-md text-secondary hover:underline">
+          <Link viewTransition to="/patient" className="font-label-md text-label-md text-secondary hover:underline">
             Back to Dashboard
           </Link>
         </header>
@@ -232,7 +253,7 @@ export default function NewRequestGuidedFlow() {
             {created ? (
               <section className="bg-surface-container-lowest rounded-xl shadow-level-2 p-space-8 flex flex-col items-center text-center gap-space-5 max-w-xl mx-auto w-full">
                 <div className="w-16 h-16 rounded-full bg-secondary-fixed flex items-center justify-center text-secondary">
-                  <span aria-hidden="true" className="material-symbols-outlined text-[32px]">task_alt</span>
+                  <Icon name="task_alt" className="text-[32px]" />
                 </div>
                 <div className="flex flex-col gap-space-2">
                   <h2 className="font-headline-md text-headline-md text-on-surface">Request submitted</h2>
@@ -256,7 +277,7 @@ export default function NewRequestGuidedFlow() {
                     Submit another
                   </button>
                 </div>
-                <Link to="/patient" className="text-secondary font-label-md text-label-md hover:underline">
+                <Link viewTransition to="/patient" className="text-secondary font-label-md text-label-md hover:underline">
                   Go to Dashboard
                 </Link>
               </section>
@@ -264,7 +285,7 @@ export default function NewRequestGuidedFlow() {
               <>
                 <div className="w-full bg-surface-container-lowest rounded-xl shadow-level-1 px-space-6 py-space-5">
                   <div className="flex items-center gap-space-2 text-primary mb-space-2">
-                    <span aria-hidden="true" className="material-symbols-outlined text-[20px]">add_circle</span>
+                    <Icon name="add_circle" className="text-[20px]" />
                     <span className="font-label-md text-label-md uppercase tracking-wider font-semibold">
                       Guided request
                     </span>
@@ -273,6 +294,14 @@ export default function NewRequestGuidedFlow() {
                     Initiate a blood request
                   </h2>
                   <Stepper step={step} />
+                  {restoredDraft && !created && (bloodType || hospital || city || note || neededBy) && (
+                    <p role="status" className="mt-space-4 flex flex-wrap items-center gap-2 text-body-sm text-on-surface-variant">
+                      We kept the request you started earlier in this tab.
+                      <button type="button" onClick={resetAll} className="underline text-secondary">
+                        Start over
+                      </button>
+                    </p>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 xl:grid-cols-12 gap-space-8 items-start">
@@ -281,7 +310,7 @@ export default function NewRequestGuidedFlow() {
                       <>
                         <div className="bg-surface-container-lowest rounded-xl shadow-level-1 p-space-6 flex flex-col gap-space-5">
                           <div className="flex items-center gap-space-2">
-                            <span aria-hidden="true" className="material-symbols-outlined text-primary text-[22px]">bloodtype</span>
+                            <Icon name="bloodtype" className="text-primary text-[22px]" />
                             <h3 className="font-headline-sm text-headline-sm text-on-surface">Blood group</h3>
                           </div>
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-space-3">
@@ -323,7 +352,7 @@ export default function NewRequestGuidedFlow() {
                                 onClick={() => setUnits((u) => Math.max(1, u - 1))}
                                 className="w-10 h-10 rounded-lg flex items-center justify-center bg-surface-container-low hover:bg-surface-container-high text-on-surface"
                               >
-                                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">remove</span>
+                                <Icon name="remove" className="text-[20px]" />
                               </button>
                               <span className="font-headline-sm text-headline-sm text-on-surface font-bold min-w-[48px] text-center">
                                 {units}
@@ -334,7 +363,7 @@ export default function NewRequestGuidedFlow() {
                                 onClick={() => setUnits((u) => Math.min(20, u + 1))}
                                 className="w-10 h-10 rounded-lg flex items-center justify-center bg-surface-container-low hover:bg-surface-container-high text-on-surface"
                               >
-                                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">add</span>
+                                <Icon name="add" className="text-[20px]" />
                               </button>
                             </div>
                           </div>
@@ -342,7 +371,7 @@ export default function NewRequestGuidedFlow() {
 
                         <div className="bg-surface-container-lowest rounded-xl shadow-level-1 p-space-6 flex flex-col gap-space-5">
                           <div className="flex items-center gap-space-2">
-                            <span aria-hidden="true" className="material-symbols-outlined text-primary text-[22px]">alarm</span>
+                            <Icon name="alarm" className="text-primary text-[22px]" />
                             <h3 className="font-headline-sm text-headline-sm text-on-surface">Urgency</h3>
                           </div>
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-space-4">
@@ -367,7 +396,7 @@ export default function NewRequestGuidedFlow() {
                                   {u.blurb}
                                 </span>
                                 <span className="mt-space-3 flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
-                                  <span aria-hidden="true" className="material-symbols-outlined text-[16px]">{u.icon}</span>
+                                  <Icon name={u.icon} className="text-[16px]" />
                                 </span>
                               </label>
                             ))}
@@ -379,7 +408,7 @@ export default function NewRequestGuidedFlow() {
                     {step === 1 && (
                       <div className="bg-surface-container-lowest rounded-xl shadow-level-1 p-space-6 flex flex-col gap-space-5">
                         <div className="flex items-center gap-space-2">
-                          <span aria-hidden="true" className="material-symbols-outlined text-primary text-[22px]">local_hospital</span>
+                          <Icon name="local_hospital" className="text-primary text-[22px]" />
                           <h3 className="font-headline-sm text-headline-sm text-on-surface">Facility &amp; timing</h3>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-space-5">
@@ -439,7 +468,7 @@ export default function NewRequestGuidedFlow() {
                     {step === 2 && (
                       <div className="bg-surface-container-lowest rounded-xl shadow-level-1 p-space-6 flex flex-col gap-space-5">
                         <div className="flex items-center gap-space-2">
-                          <span aria-hidden="true" className="material-symbols-outlined text-primary text-[22px]">fact_check</span>
+                          <Icon name="fact_check" className="text-primary text-[22px]" />
                           <h3 className="font-headline-sm text-headline-sm text-on-surface">Review &amp; submit</h3>
                         </div>
                         <dl className="flex flex-col gap-space-3">
@@ -487,7 +516,7 @@ export default function NewRequestGuidedFlow() {
                           className="h-11 px-space-6 rounded-full bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg font-bold shadow-level-1 transition-all flex items-center gap-space-2"
                         >
                           <span>Continue</span>
-                          <span aria-hidden="true" className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                          <Icon name="arrow_forward" className="text-[18px]" />
                         </button>
                       ) : (
                         <button
@@ -508,7 +537,7 @@ export default function NewRequestGuidedFlow() {
                   <div className="xl:col-span-4 flex flex-col gap-space-6 xl:sticky xl:top-20">
                     <div className="bg-surface-container-lowest rounded-xl shadow-level-1 p-space-6 flex flex-col gap-space-4">
                       <div className="flex items-center gap-space-2 border-b border-surface-container-high pb-space-3">
-                        <span aria-hidden="true" className="material-symbols-outlined text-primary text-[20px]">assignment</span>
+                        <Icon name="assignment" className="text-primary text-[20px]" />
                         <span className="font-title-md text-title-md text-on-surface font-semibold">
                           Request summary
                         </span>
@@ -539,7 +568,7 @@ export default function NewRequestGuidedFlow() {
                       </div>
                       <div className="p-space-4 rounded-xl bg-surface-container-low flex flex-col gap-space-2">
                         <div className="flex items-center gap-space-2 text-on-surface font-semibold font-label-md text-label-md">
-                          <span aria-hidden="true" className="material-symbols-outlined text-secondary text-[18px]">shield</span>
+                          <Icon name="shield" className="text-secondary text-[18px]" />
                           <span>Privacy-safe by default</span>
                         </div>
                         <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">

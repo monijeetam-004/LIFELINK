@@ -39,7 +39,7 @@ export default function ForgotPassword() {
           >
             Enter reset code <ArrowRight className="h-4 w-4" />
           </button>
-          <Link to="/login" className="text-secondary text-body-sm hover:underline">
+          <Link viewTransition to="/login" className="text-secondary text-body-sm hover:underline">
             Back to sign in
           </Link>
         </div>
@@ -82,7 +82,7 @@ export default function ForgotPassword() {
           )}
         </button>
       </form>
-      <Link to="/login" className="mt-4 inline-block text-secondary text-body-sm hover:underline">
+      <Link viewTransition to="/login" className="mt-4 inline-block text-secondary text-body-sm hover:underline">
         Back to sign in
       </Link>
     </AuthShell>

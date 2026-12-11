@@ -41,8 +41,13 @@ class MSG91Provider(SmsProvider):
                 "MSG91 is not configured (MSG91_ENABLED / MSG91_AUTH_KEY / "
                 "MSG91_FLOW_ID / MSG91_SENDER_ID)"
             )
-        # Type checker: sms_provider_configured already guarantees these.
-        assert settings.msg91_auth_key and settings.msg91_sender_id
+        # sms_provider_configured already guarantees these; checked explicitly
+        # (not with assert, which `python -O` removes) so a misconfiguration
+        # can never slip through to an unauthenticated provider call.
+        if not (settings.msg91_auth_key and settings.msg91_sender_id):
+            raise SmsProviderUnavailableError(
+                "MSG91 is not configured (MSG91_AUTH_KEY / MSG91_SENDER_ID)"
+            )
         self._transport = transport
 
     def send_sms(

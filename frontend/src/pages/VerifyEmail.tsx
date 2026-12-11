@@ -99,7 +99,7 @@ export default function VerifyEmail() {
             </button>
           </form>
           {resent && <p className="text-on-surface-variant text-body-sm">{message}</p>}
-          <Link to="/login" className="text-secondary text-body-sm hover:underline">
+          <Link viewTransition to="/login" className="text-secondary text-body-sm hover:underline">
             Back to sign in
           </Link>
         </div>
@@ -127,7 +127,7 @@ export default function VerifyEmail() {
         </button>
       </form>
       {resent && <p className="mt-3 text-on-surface-variant text-body-sm">{message}</p>}
-      <Link to="/login" className="mt-4 inline-block text-secondary text-body-sm hover:underline">
+      <Link viewTransition to="/login" className="mt-4 inline-block text-secondary text-body-sm hover:underline">
         Back to sign in
       </Link>
     </AuthShell>

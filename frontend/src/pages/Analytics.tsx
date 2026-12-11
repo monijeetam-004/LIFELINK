@@ -138,7 +138,7 @@ export default function Analytics() {
       intro={
         <>
           Demand forecasting from this deployment's own records. Operational dashboards with live counts
-          are on the <Link className="text-primary underline" to={user?.role === "ADMIN" ? "/admin/analytics" : "/hospital"}>main dashboard</Link>.
+          are on the <Link viewTransition className="text-primary underline" to={user?.role === "ADMIN" ? "/admin/analytics" : "/hospital"}>main dashboard</Link>.
         </>
       }
     >

@@ -40,6 +40,7 @@ import {
   type HospitalInventoryLogEntry,
   type InventoryActionKind,
 } from "../../lib/domain";
+import { Icon } from "../../components/ui/Icon";
 
 type SortMode = "criticality" | "units-asc" | "units-desc" | "alpha";
 type FilterMode = "ALL" | StockTier;
@@ -190,7 +191,7 @@ export default function InventoryConsole() {
       <main className="px-4 sm:px-6 lg:px-10 py-6 max-w-container-max mx-auto flex flex-col gap-6">
         <p className="text-body-sm">
           Need to thaw plasma, quarantine or discard a specific unit?{" "}
-          <Link to="/hospital/units" className="text-primary underline">Open the per-unit view</Link>.
+          <Link viewTransition to="/hospital/units" className="text-primary underline">Open the per-unit view</Link>.
         </p>
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
           <div>
@@ -204,7 +205,7 @@ export default function InventoryConsole() {
           <div className="flex items-center gap-3 shrink-0">
             {savedAt && !save.isPending && (
               <span className="text-success text-body-sm flex items-center gap-1">
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">check_circle</span>
+                <Icon name="check_circle" className="text-[18px]" />
                 Saved
               </span>
             )}
@@ -388,7 +389,7 @@ export default function InventoryConsole() {
                           }}
                           className="h-9 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm font-semibold transition-colors flex items-center justify-center gap-1 px-1"
                         >
-                          <span aria-hidden="true" className="material-symbols-outlined text-[16px]">{ACTION_ICON[kind]}</span>
+                          <Icon name={ACTION_ICON[kind]} className="text-[16px]" />
                           {ACTION_LABEL[kind]}
                         </button>
                       ))}

@@ -10,7 +10,7 @@ export default function NotFound() {
         <p className="text-on-surface-variant mt-2">
           The page you're looking for doesn't exist or may have moved.
         </p>
-        <Link
+        <Link viewTransition
           to="/"
           className="inline-block mt-6 bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md px-6 py-3 rounded-lg transition-all"
         >

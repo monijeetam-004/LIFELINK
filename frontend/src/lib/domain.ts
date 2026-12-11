@@ -1081,6 +1081,9 @@ export interface AdminUser {
   is_email_verified: boolean;
   suspended_reason: string | null;
   created_at: string;
+  is_beta_tester?: boolean;
+  /** Set when the person deleted their own account (data erased). */
+  deleted_at?: string | null;
 }
 
 export interface AdminUserList {

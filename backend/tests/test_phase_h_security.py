@@ -72,6 +72,10 @@ PUBLIC = {
     ("POST", "/auth/reset-password"),
     ("GET", "/certificates/verify/{code}"),
     ("GET", "/certificates/{certificate_id}/download"),
+    # Launch checklist (Dec 2026): pages crash before sign-in too. Accepts a
+    # scrubbed, size-limited report, rate-limited per IP, and stores nothing
+    # that identifies the visitor (app/services/telemetry_service.py).
+    ("POST", "/telemetry/errors"),
 }
 # Public but authenticating in-handler: must still 401 without a session.
 SELF_AUTHENTICATING = {("GET", "/events/stream")}
@@ -292,6 +296,9 @@ REVIEWED = {
         "/admin/blood-requests/{request_id}/transition",
         "target_status",
     ),  # admin, transition-table checked
+    # admin-only triage of beta feedback; an enum of four plain states with no
+    # side effect beyond notifying the author (Launch checklist, Dec 2026)
+    ("PATCH", "/admin/feedback/{feedback_id}", "status"),
 }
 
 

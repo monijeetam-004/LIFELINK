@@ -36,6 +36,7 @@ import {
   requestAppointment,
   type AppointmentStatus,
 } from "../../lib/domain";
+import { Icon } from "../../components/ui/Icon";
 
 const DONATION_INTERVAL_DAYS = 56;
 const RING_CIRCUMFERENCE = 502.65; // 2 * pi * r=80, matches DonorDashboard.tsx
@@ -112,7 +113,7 @@ export default function EligibilityCenter() {
       <DonorSectionHeader
         title="Eligibility Center"
         subtitle="Your donation interval, recovery window, and history"
-        icon={<span aria-hidden="true" className="material-symbols-outlined">verified_user</span>}
+        icon={<Icon name="verified_user" />}
       />
 
       <main className="max-w-6xl mx-auto px-4 md:px-margin-desktop py-6 md:py-8 space-y-6 md:space-y-8">
@@ -236,7 +237,7 @@ export default function EligibilityCenter() {
             )}
           </div>
           <div className="p-3 rounded-lg bg-surface-container-high text-on-surface-variant text-body-sm flex items-start gap-2">
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-on-surface-variant mt-0.5">info</span>
+            <Icon name="info" className="text-[18px] text-on-surface-variant mt-0.5" />
             <span>
               General donor guidance (minimum age, general wellness, recent travel) is informational only
               — LifeLink does not currently verify these automatically. The {DONATION_INTERVAL_DAYS}-day
@@ -312,7 +313,7 @@ export default function EligibilityCenter() {
               {requestAppt.isPending ? (
                 <Loader2 className="h-5 w-5 animate-spin" />
               ) : (
-                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">event_available</span>
+                <Icon name="event_available" className="text-[20px]" />
               )}
               Request an appointment
             </button>

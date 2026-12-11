@@ -15,6 +15,7 @@ import { ArrowLeft, Loader2 } from "lucide-react";
 
 import AvailabilitySelector from "../../components/AvailabilitySelector";
 import NotificationsBell from "../../components/NotificationsBell";
+import PrivacyAndData from "../../components/PrivacyAndData";
 import { fieldClass, labelClass, primaryButtonClass } from "../../components/Modal";
 import { toApiError } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
@@ -30,6 +31,7 @@ import {
   type NotificationPreference,
   type Urgency,
 } from "../../lib/domain";
+import { Icon } from "../../components/ui/Icon";
 
 function ToggleSwitch({
   on,
@@ -398,7 +400,7 @@ export default function Settings() {
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-30 h-16 bg-surface/90 backdrop-blur-md border-b border-border-subtle flex items-center justify-between px-margin-mobile md:px-margin-desktop">
         <div className="flex items-center gap-4">
-          <Link
+          <Link viewTransition
             to="/"
             aria-label="Back to dashboard"
             className="p-2 rounded-full hover:bg-surface-container-low text-on-surface-variant"
@@ -556,7 +558,7 @@ export default function Settings() {
             <h2 className="font-label-md text-on-surface-variant uppercase tracking-widest text-xs">
               D. Facility operations
             </h2>
-            <Link to="/hospital" className="text-secondary text-sm font-label-md hover:underline">
+            <Link viewTransition to="/hospital" className="text-secondary text-sm font-label-md hover:underline">
               Manage inventory & incoming requests in the Hospital Dashboard →
             </Link>
           </section>
@@ -567,18 +569,20 @@ export default function Settings() {
             <h2 className="font-label-md text-on-surface-variant uppercase tracking-widest text-xs">
               D. Linked patients
             </h2>
-            <Link to="/family/patients" className="text-secondary text-sm font-label-md hover:underline">
+            <Link viewTransition to="/family/patients" className="text-secondary text-sm font-label-md hover:underline">
               Manage linked patients →
             </Link>
           </section>
         )}
+
+        <PrivacyAndData />
 
         <section className="bg-surface rounded-xl shadow-soft border border-error/20 p-6">
           <button
             onClick={() => logout().then(() => navigate("/login", { replace: true }))}
             className="text-error font-label-md text-label-md hover:underline flex items-center gap-2"
           >
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">logout</span>
+            <Icon name="logout" className="text-[18px]" />
             Sign out
           </button>
         </section>

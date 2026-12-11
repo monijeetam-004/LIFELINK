@@ -17,7 +17,7 @@ export default function Breadcrumbs({ items }: { items: Crumb[] }) {
           <span key={`${item.label}-${i}`} className="flex items-center gap-1">
             {i > 0 && <ChevronRight className="h-3.5 w-3.5 text-on-surface-variant" />}
             {item.to && !isLast ? (
-              <Link to={item.to} className="text-on-surface-variant hover:text-primary hover:underline">
+              <Link viewTransition to={item.to} className="text-on-surface-variant hover:text-primary hover:underline">
                 {item.label}
               </Link>
             ) : (

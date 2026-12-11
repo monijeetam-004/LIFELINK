@@ -30,6 +30,7 @@ import {
 
 import { ADMIN_NAV, ACCOUNT_NAV } from "./adminNav";
 import MobileNavDrawer from "../../components/MobileNavDrawer";
+import { Icon } from "../../components/ui/Icon";
 
 const VERIFICATION_TABS: { label: string; value: VerificationKind | undefined }[] = [
   { label: "All types", value: undefined },
@@ -146,11 +147,7 @@ export default function VerificationsQueue() {
       <aside className="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest z-40 flex flex-col justify-between shadow-level-1 hidden lg:flex">
         <div className="flex flex-col">
           <div className="h-16 px-space-6 flex items-center gap-space-3">
-            <div className="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center shadow-level-1">
-              <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-[22px]">
-                shield_with_heart
-              </span>
-            </div>
+            <img alt="" aria-hidden="true" className="w-8 h-8" src="/brand/lifelink-logo.svg" />
             <div className="flex flex-col">
               <span className="font-headline-sm text-headline-sm text-on-surface leading-none">
                 LifeLink
@@ -167,7 +164,7 @@ export default function VerificationsQueue() {
               </span>
             </div>
             {ADMIN_NAV.map((n) => (
-              <Link
+              <Link viewTransition
                 key={n.path}
                 to={n.path}
                 aria-current={location.pathname === n.path ? "page" : undefined}
@@ -177,7 +174,7 @@ export default function VerificationsQueue() {
                     : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
                 }`}
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">{n.icon}</span>
+                <Icon name={n.icon} className="text-[20px]" />
                 <span>{n.label}</span>
               </Link>
             ))}
@@ -187,12 +184,12 @@ export default function VerificationsQueue() {
               </span>
             </div>
             {ACCOUNT_NAV.map((n) => (
-              <Link
+              <Link viewTransition
                 key={n.path}
                 to={n.path}
                 className="flex items-center gap-space-3 px-space-3 py-space-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-label-lg text-label-lg"
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">{n.icon}</span>
+                <Icon name={n.icon} className="text-[20px]" />
                 <span>{n.label}</span>
               </Link>
             ))}
@@ -201,7 +198,7 @@ export default function VerificationsQueue() {
         <div className="p-space-4 space-y-space-2">
           <div className="flex items-center gap-space-3 p-space-3 rounded-lg bg-surface-container-low">
             <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0">
-              <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-[18px]">verified_user</span>
+              <Icon name="verified_user" className="text-on-primary text-[18px]" />
             </div>
             <div className="flex flex-col min-w-0 flex-1">
               <span className="font-label-md text-label-md text-on-surface font-semibold truncate">
@@ -220,11 +217,12 @@ export default function VerificationsQueue() {
             {logoutBusy ? (
               <Loader2 className="h-[18px] w-[18px] animate-spin" />
             ) : (
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">logout</span>
+              <Icon name="logout" className="text-[18px]" />
             )}
             <span className="font-label-md text-label-md">Log out</span>
           </button>
-        </div>
+        <span data-account-slot="own" aria-hidden="true" className="block h-0" />
+</div>
       </aside>
 
       <MobileNavDrawer
@@ -241,7 +239,7 @@ export default function VerificationsQueue() {
           <>
             <div className="flex items-center gap-space-3 p-space-3 rounded-lg bg-surface-container-low">
               <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0">
-                <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-[18px]">verified_user</span>
+                <Icon name="verified_user" className="text-on-primary text-[18px]" />
               </div>
               <div className="flex flex-col min-w-0 flex-1">
                 <span className="font-label-md text-label-md text-on-surface font-semibold truncate">
@@ -258,7 +256,7 @@ export default function VerificationsQueue() {
               disabled={logoutBusy}
               className="w-full flex items-center gap-space-3 px-space-3 py-space-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-error transition-all disabled:opacity-60"
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">logout</span>
+              <Icon name="logout" className="text-[18px]" />
               <span className="font-label-md text-label-md">Log out</span>
             </button></>
         }
@@ -270,7 +268,7 @@ export default function VerificationsQueue() {
           <div className="flex items-center gap-space-3 min-w-0">
             <button
               type="button"
-              onClick={() => setMobileNavOpen(true)}
+              onClick={() => setMobileNavOpen(true)} data-mobile-nav-trigger
               aria-label="Open navigation menu"
               className="lg:hidden p-2 -ml-2 rounded-full text-on-surface-variant hover:bg-surface-container-low shrink-0"
             >
@@ -295,7 +293,7 @@ export default function VerificationsQueue() {
                 </span>
               </div>
               <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0">
-                <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-[18px]">person</span>
+                <Icon name="person" className="text-on-primary text-[18px]" />
               </div>
             </div>
           </div>
@@ -319,7 +317,7 @@ export default function VerificationsQueue() {
                   aria-disabled="true"
                   className="bg-surface-container-lowest border border-outline-variant text-on-surface-variant px-space-4 py-2 rounded-xl font-label-md text-label-md flex items-center gap-space-2 cursor-not-allowed opacity-60"
                 >
-                  <span aria-hidden="true" className="material-symbols-outlined text-[18px]">filter_list</span>
+                  <Icon name="filter_list" className="text-[18px]" />
                   Advanced Filter
                 </button>
                 <button
@@ -329,7 +327,7 @@ export default function VerificationsQueue() {
                   aria-disabled="true"
                   className="bg-surface-container-lowest border border-outline-variant text-on-surface-variant px-space-4 py-2 rounded-xl font-label-md text-label-md flex items-center gap-space-2 cursor-not-allowed opacity-60"
                 >
-                  <span aria-hidden="true" className="material-symbols-outlined text-[18px]">download</span>
+                  <Icon name="download" className="text-[18px]" />
                   Export Log
                 </button>
               </div>
@@ -409,7 +407,7 @@ export default function VerificationsQueue() {
                         onClick={() => setDrawerOpen(true)}
                         className="flex items-center gap-space-2 px-space-5 py-2.5 rounded-full bg-surface-container hover:bg-surface-container-high transition-colors font-label-md text-label-md text-on-surface"
                       >
-                        <span aria-hidden="true" className="material-symbols-outlined text-[18px]">open_in_new</span>
+                        <Icon name="open_in_new" className="text-[18px]" />
                         Open review drawer
                       </button>
                     </div>
@@ -422,9 +420,7 @@ export default function VerificationsQueue() {
                   <div className="rounded-xl bg-surface-container-lowest shadow-level-2 overflow-hidden flex flex-col">
                     <div className="flex items-center justify-between px-space-6 py-space-4 border-b border-outline-variant/50">
                       <div className="flex items-center gap-space-3">
-                        <span aria-hidden="true" className="material-symbols-outlined text-[20px] text-on-surface-variant">
-                          fact_check
-                        </span>
+                        <Icon name="fact_check" className="text-[20px] text-on-surface-variant" />
                         <div>
                           <h2 className="font-title-lg text-title-lg text-on-surface">Review Drawer</h2>
                           <span className="font-data-mono text-label-sm text-on-surface-variant">
@@ -438,7 +434,7 @@ export default function VerificationsQueue() {
                         aria-label="Close review drawer"
                         className="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-surface-container flex items-center justify-center text-on-surface transition-colors"
                       >
-                        <span aria-hidden="true" className="material-symbols-outlined text-[20px]">close</span>
+                        <Icon name="close" className="text-[20px]" />
                       </button>
                     </div>
                     <div className="p-space-6 flex flex-col gap-space-4">
@@ -496,7 +492,7 @@ export default function VerificationsQueue() {
                                       rel="noreferrer"
                                       className="flex items-center gap-space-2 font-label-md text-label-md text-secondary hover:underline"
                                     >
-                                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">description</span>
+                                      <Icon name="description" className="text-[18px]" />
                                       {doc.filename}
                                       <span className="font-body-sm text-body-sm text-on-surface-variant">
                                         ({Math.round(doc.size / 1024)} KB)
@@ -507,7 +503,7 @@ export default function VerificationsQueue() {
                                     // scanning is never offered as a link (the backend
                                     // refuses it too: 409).
                                     <span className="flex items-center gap-space-2 font-label-md text-label-md text-on-surface-variant">
-                                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">lock</span>
+                                      <Icon name="lock" className="text-[18px]" />
                                       {doc.filename}
                                     </span>
                                   )}

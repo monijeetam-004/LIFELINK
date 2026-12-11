@@ -50,6 +50,7 @@ from app.models.hospital import (
 from app.models.notification import Notification
 from app.models.notification_preference import NotificationPreference
 from app.models.password_reset_otp import PasswordResetOTP
+from app.models.product import ClientErrorReport, ProductEvent, ProductFeedback
 from app.models.profile import DonorProfile, PatientProfile
 from app.models.realtime_event import RealtimeEvent
 from app.models.registration_counter import RegistrationCounter
@@ -111,6 +112,9 @@ __all__ = [
     "PasswordResetOTP",
     "PathwayReservation",
     "PatientProfile",
+    "ProductEvent",
+    "ProductFeedback",
+    "ClientErrorReport",
     "RegistrationCounter",
     "Shipment",
     "ShipmentEvent",

@@ -36,6 +36,8 @@ import {
   OPEN_REQUEST_STATUSES,
 } from "../../lib/domain";
 import { useLiveFallbackInterval } from "../../lib/realtime";
+import { Icon } from "../../components/ui/Icon";
+import GettingStarted from "../../components/GettingStarted";
 
 const EMERGENCY_OPEN = ["ACTIVE", "ACKNOWLEDGED", "MATCHING", "ASSISTANCE_FOUND"];
 const REQUEST_OPEN = OPEN_REQUEST_STATUSES;
@@ -145,7 +147,7 @@ export default function FamilyDashboard() {
         <div className="flex flex-col">
           <div className="h-20 px-space-6 flex items-center gap-space-3">
             <div className="w-10 h-10 rounded-lg bg-primary-fixed flex items-center justify-center text-primary-container">
-              <span aria-hidden="true" className="material-symbols-outlined text-[24px]">cardiology</span>
+              <Icon name="cardiology" className="text-[24px]" />
             </div>
             <div className="flex flex-col">
               <span className="font-title-md text-title-md text-primary tracking-tight">LifeLink</span>
@@ -159,7 +161,7 @@ export default function FamilyDashboard() {
           </div>
           <nav className="flex flex-col gap-space-1 px-space-4">
             {NAV.map((n) => (
-              <Link
+              <Link viewTransition
                 key={n.path}
                 to={n.path}
                 className={`flex items-center justify-between px-space-4 py-space-3 transition-all rounded-lg ${
@@ -169,7 +171,7 @@ export default function FamilyDashboard() {
                 }`}
               >
                 <div className="flex items-center gap-space-3">
-                  <span aria-hidden="true" className="material-symbols-outlined text-[20px]">{n.icon}</span>
+                  <Icon name={n.icon} className="text-[20px]" />
                   <span className="font-label-lg text-label-lg">{n.label}</span>
                 </div>
                 {n.path === "/family/patients" && pendingCount > 0 && (
@@ -184,7 +186,7 @@ export default function FamilyDashboard() {
         <div className="flex flex-col gap-space-4 p-space-4">
           <div className="p-space-3 rounded-xl bg-surface-container-low shadow-[0_1px_3px_0_rgba(25,28,30,0.02)]">
             <div className="flex items-center gap-space-2 text-secondary mb-space-1">
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">verified_user</span>
+              <Icon name="verified_user" className="text-[18px]" />
               <span className="font-label-sm text-label-sm font-semibold">Signed in as Family</span>
             </div>
             <p className="font-body-sm text-body-sm text-on-surface-variant leading-tight truncate">
@@ -195,10 +197,11 @@ export default function FamilyDashboard() {
             onClick={() => logout().then(() => navigate("/login", { replace: true }))}
             className="flex items-center gap-space-3 px-space-4 py-space-3 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-error transition-all"
           >
-            <span aria-hidden="true" className="material-symbols-outlined text-[20px]">logout</span>
+            <Icon name="logout" className="text-[20px]" />
             <span className="font-label-lg text-label-lg">Logout</span>
           </button>
-        </div>
+        <span data-account-slot="own" aria-hidden="true" className="block h-0" />
+</div>
       </aside>
 
       <MobileNavDrawer
@@ -212,7 +215,7 @@ export default function FamilyDashboard() {
           <>
             <div className="p-space-3 rounded-xl bg-surface-container-low">
               <div className="flex items-center gap-space-2 text-secondary mb-space-1">
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">verified_user</span>
+                <Icon name="verified_user" className="text-[18px]" />
                 <span className="font-label-sm text-label-sm font-semibold">Signed in as Family</span>
               </div>
               <p className="font-body-sm text-body-sm text-on-surface-variant leading-tight truncate">
@@ -224,7 +227,7 @@ export default function FamilyDashboard() {
               onClick={() => logout().then(() => navigate("/login", { replace: true }))}
               className="w-full flex items-center gap-space-3 px-space-4 py-space-3 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-error transition-all mt-space-2"
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[20px]">logout</span>
+              <Icon name="logout" className="text-[20px]" />
               <span className="font-label-lg text-label-lg">Logout</span>
             </button>
           </>
@@ -237,7 +240,7 @@ export default function FamilyDashboard() {
             <div className="flex items-center gap-space-3 min-w-0">
               <button
                 type="button"
-                onClick={() => setMobileNavOpen(true)}
+                onClick={() => setMobileNavOpen(true)} data-mobile-nav-trigger
                 aria-label="Open navigation menu"
                 className="lg:hidden p-2 -ml-2 rounded-full text-on-surface-variant hover:bg-surface-container-low shrink-0"
               >
@@ -257,7 +260,7 @@ export default function FamilyDashboard() {
                 onClick={() => setShowLink(true)}
                 className="hidden sm:inline-flex items-center gap-space-2 px-space-5 py-2.5 rounded-full bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-colors shadow-[0_2px_8px_-2px_rgba(183,19,26,0.25)]"
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">person_add</span>
+                <Icon name="person_add" className="text-[18px]" />
                 <span>Link a Patient</span>
               </button>
               <NotificationsBell buttonClassName="relative p-2.5 rounded-full bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors shadow-[0_1px_4px_rgba(0,0,0,0.04)]" />
@@ -269,7 +272,7 @@ export default function FamilyDashboard() {
                   <span className="font-body-sm text-body-sm text-on-surface-variant">Family Attendant</span>
                 </div>
                 <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
-                  <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-[18px]">person</span>
+                  <Icon name="person" className="text-on-primary text-[18px]" />
                 </div>
               </div>
             </div>
@@ -306,7 +309,7 @@ export default function FamilyDashboard() {
                     onClick={() => setShowLink(true)}
                     className="inline-flex items-center gap-space-2 px-space-6 py-3 rounded-full bg-primary-container text-on-primary hover:bg-primary transition-all font-label-lg text-label-lg shadow-md active:scale-95"
                   >
-                    <span aria-hidden="true" className="material-symbols-outlined text-[20px]">favorite</span>
+                    <Icon name="favorite" className="text-[20px]" />
                     <span>Link a Patient</span>
                   </button>
                 </div>
@@ -331,6 +334,9 @@ export default function FamilyDashboard() {
                 ))}
               </div>
             </div>
+
+            {/* Setup sits below the hero so urgent actions stay first. */}
+            <GettingStarted />
 
             {/* Patient cards */}
             <div className="flex flex-col gap-space-6">
@@ -365,7 +371,7 @@ export default function FamilyDashboard() {
               {links.data && acceptedLinks.length === 0 && (
                 <div className="rounded-xl bg-surface-container-lowest shadow-sm p-space-12 text-center flex flex-col items-center gap-space-6">
                   <div className="w-20 h-20 rounded-full bg-primary-fixed flex items-center justify-center text-primary-container shadow-inner">
-                    <span aria-hidden="true" className="material-symbols-outlined text-[40px]">group_add</span>
+                    <Icon name="group_add" className="text-[40px]" />
                   </div>
                   <div className="flex flex-col max-w-lg gap-space-2">
                     <span className="font-headline-md text-headline-md text-on-surface">
@@ -402,7 +408,7 @@ export default function FamilyDashboard() {
                       <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-space-4">
                         <div className="flex items-start gap-space-4">
                           <div className="w-14 h-14 rounded-xl bg-surface-container-high flex items-center justify-center text-on-surface-variant flex-shrink-0">
-                            <span aria-hidden="true" className="material-symbols-outlined text-[28px]">person</span>
+                            <Icon name="person" className="text-[28px]" />
                           </div>
                           <div className="flex flex-col min-w-0">
                             <div className="flex flex-wrap items-center gap-space-2">
@@ -481,7 +487,7 @@ export default function FamilyDashboard() {
                       </div>
 
                       <div className="flex flex-wrap items-center justify-between gap-space-4 pt-space-2">
-                        <Link
+                        <Link viewTransition
                           to={`/family/patients/${l.patient_user_id}`}
                           className="text-secondary font-label-lg text-label-lg hover:underline"
                         >
@@ -492,14 +498,14 @@ export default function FamilyDashboard() {
                             onClick={() => l.patient?.email && setShowSos(l.patient.email)}
                             className="px-space-4 py-2.5 rounded-lg bg-error/10 text-error hover:bg-error/20 transition-colors font-label-lg text-label-lg flex items-center gap-space-2"
                           >
-                            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">emergency</span>
+                            <Icon name="emergency" className="text-[18px]" />
                             <span>Emergency SOS</span>
                           </button>
                           <button
                             onClick={() => l.patient?.email && setShowNew(l.patient.email)}
                             className="px-space-6 py-2.5 rounded-full bg-primary-container text-on-primary hover:bg-primary transition-all font-label-lg text-label-lg shadow-md flex items-center gap-space-2"
                           >
-                            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">add</span>
+                            <Icon name="add" className="text-[18px]" />
                             <span>New request</span>
                           </button>
                         </div>
@@ -563,7 +569,7 @@ export default function FamilyDashboard() {
                   {notifications.data?.slice(0, 6).map((n) => (
                     <div key={n.id} className="flex items-start gap-space-4">
                       <div className="w-9 h-9 rounded-full bg-surface-container text-on-surface flex items-center justify-center shrink-0 shadow-xs">
-                        <span aria-hidden="true" className="material-symbols-outlined text-[18px]">notifications</span>
+                        <Icon name="notifications" className="text-[18px]" />
                       </div>
                       <div className="flex flex-col min-w-0">
                         <div className="flex items-center justify-between gap-space-2">

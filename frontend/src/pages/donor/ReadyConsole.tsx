@@ -47,6 +47,7 @@ import {
 } from "../../lib/domain";
 import { useLiveFallbackInterval } from "../../lib/realtime";
 import { useInFlightIds } from "../../lib/inflight";
+import { Icon } from "../../components/ui/Icon";
 
 const URGENCY_OPTIONS: { value: Urgency; label: string }[] = [
   { value: "ROUTINE", label: "Every request" },
@@ -144,7 +145,7 @@ export default function ReadyConsole() {
       <DonorSectionHeader
         title="Ready Console"
         subtitle="Live dispatch: availability, open requests, and notifications"
-        icon={<span aria-hidden="true" className="material-symbols-outlined">radiology</span>}
+        icon={<Icon name="radiology" />}
       />
 
       <main className="max-w-6xl mx-auto px-4 md:px-margin-desktop py-6 md:py-8 space-y-6 md:space-y-8">
@@ -172,9 +173,7 @@ export default function ReadyConsole() {
                 canRespond ? "bg-secondary text-on-secondary" : "bg-surface-container-high text-on-surface-variant"
               }`}
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[24px]">
-                {canRespond ? "sensors" : "lock_clock"}
-              </span>
+              <Icon name={canRespond ? "sensors" : "lock_clock"} className="text-[24px]" />
             </div>
             <div>
               <p className="font-title-md text-title-md text-on-surface font-bold">
@@ -210,7 +209,7 @@ export default function ReadyConsole() {
                       finding, ~3.76:1 even at a 0.7 floor). `animate-pulse-
                       subtle` (1<->0.8, see index.css) keeps it above 4.5:1
                       throughout while still visibly pulsing. */}
-                  <span aria-hidden="true" className="material-symbols-outlined animate-pulse-subtle">e911_emergency</span>
+                  <Icon name="e911_emergency" className="animate-pulse-subtle" />
                   <h2 className="font-headline-sm text-headline-sm text-on-surface">
                     Active Emergencies Near You
                   </h2>
@@ -271,7 +270,7 @@ export default function ReadyConsole() {
             <section className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-primary">
-                  <span aria-hidden="true" className="material-symbols-outlined">assignment_turned_in</span>
+                  <Icon name="assignment_turned_in" />
                   <h2 className="font-headline-sm text-headline-sm text-on-surface">
                     Open Compatible Requests
                   </h2>
@@ -283,7 +282,7 @@ export default function ReadyConsole() {
 
               <div className="p-4 rounded-lg bg-surface-container-high/60 flex flex-col gap-3">
                 <div className="flex items-center gap-2 text-on-surface">
-                  <span aria-hidden="true" className="material-symbols-outlined text-[18px]">tune</span>
+                  <Icon name="tune" className="text-[18px]" />
                   <span className="font-label-md text-label-md">Alert Watcher</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -377,7 +376,7 @@ export default function ReadyConsole() {
                             Needs {r.units_needed} unit(s) {BLOOD_LABEL[r.blood_type]} · {r.urgency.toLowerCase()}
                           </p>
                           <p className="font-label-sm text-label-sm text-secondary mt-1 flex items-center gap-1">
-                            <span aria-hidden="true" className="material-symbols-outlined text-[16px]">location_on</span>
+                            <Icon name="location_on" className="text-[16px]" />
                             {r.city || "Location not specified"}
                           </p>
                         </div>
@@ -466,13 +465,12 @@ export default function ReadyConsole() {
               <p className="text-sm text-on-surface-variant text-center py-6">You're all caught up.</p>
             )}
             <ul className="divide-y divide-border-subtle -mx-1">
-              {/* Phase 27: opacity-60 (below) dropped a read row's
-                  on-surface-variant text below WCAG AA contrast (real
-                  axe-core finding, ~3.1:1); opacity-80 keeps the same
-                  "read = dimmer" visual cue while staying above 4.5:1
-                  (~5.1:1 measured). */}
+              {/* Phase 27 / Dec 2026: dimming read rows with opacity pushed
+                  their text under WCAG AA (axe: 3.1:1 at 60 %, 4.26:1 at
+                  80 % with the new palette). Unread rows are tinted instead,
+                  so every row keeps full-contrast text. */}
               {notifications.data?.slice(0, 20).map((n) => (
-                <li key={n.id} className={`px-1 py-3 flex gap-3 ${n.read_at ? "opacity-80" : ""}`}>
+                <li key={n.id} className={`px-1 py-3 flex gap-3 ${n.read_at ? "" : "bg-primary/[0.035]"}`}>
                   <span
                     className={`mt-1.5 h-2 w-2 rounded-full flex-shrink-0 ${
                       n.read_at ? "bg-transparent" : "bg-primary"

@@ -33,7 +33,7 @@ export default function AppShell({
       <Sidebar items={navItems} roleLabel={roleLabel} />
       <MobileNav open={mobileOpen} onClose={() => setMobileOpen(false)} items={navItems} />
       <div className="flex-1 min-w-0 flex flex-col">
-        <Topbar title={title} onMenuClick={() => setMobileOpen(true)} actions={actions} />
+        <Topbar title={title} onMenuClick={() => setMobileOpen((o) => !o)} menuOpen={mobileOpen} actions={actions} />
         <main className="flex-1 p-margin-mobile md:p-margin-desktop">{children}</main>
       </div>
     </div>

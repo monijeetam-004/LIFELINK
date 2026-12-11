@@ -29,6 +29,7 @@ import {
   type EmergencyStatus,
 } from "../../lib/domain";
 import { useLiveFallbackInterval } from "../../lib/realtime";
+import { Icon } from "../../components/ui/Icon";
 
 const NAV = [
   { path: "/patient", icon: "dashboard", label: "Dashboard" },
@@ -73,7 +74,7 @@ function SpotlightStepper({ status }: { status: EmergencyStatus }) {
   if (status === "CANCELLED") {
     return (
       <div className="p-space-4 rounded-lg bg-surface-container-low text-on-surface-variant font-body-sm text-body-sm flex items-center gap-space-2">
-        <span aria-hidden="true" className="material-symbols-outlined text-[20px]">cancel</span>
+        <Icon name="cancel" className="text-[20px]" />
         This emergency was cancelled.
       </div>
     );
@@ -109,7 +110,7 @@ function SpotlightStepper({ status }: { status: EmergencyStatus }) {
                     : "bg-surface-container-highest text-on-surface-variant"
               }`}
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">{done ? "check" : s.icon}</span>
+              <Icon name={done ? "check" : s.icon} className="text-[18px]" />
             </div>
             <div className="min-w-0">
               <p
@@ -164,7 +165,7 @@ function SpotlightCard({ emergency, onTrack }: { emergency: Emergency; onTrack: 
             onClick={() => onTrack(emergency.id)}
             className="inline-flex items-center gap-space-2 px-space-5 py-2.5 rounded-full bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg font-semibold transition-all shadow-level-1 self-start"
           >
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">radar</span>
+            <Icon name="radar" className="text-[18px]" />
             <span>View full tracking</span>
           </button>
         </div>
@@ -173,7 +174,7 @@ function SpotlightCard({ emergency, onTrack }: { emergency: Emergency; onTrack: 
 
         <div className="flex flex-wrap items-center gap-space-4 pt-space-2 border-t border-surface-container-high">
           <div className="flex items-center gap-space-2 text-on-surface-variant">
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-secondary">groups</span>
+            <Icon name="groups" className="text-[18px] text-secondary" />
             <span className="font-label-md text-label-md">
               {detail.isLoading
                 ? "Loading responders…"
@@ -183,7 +184,7 @@ function SpotlightCard({ emergency, onTrack }: { emergency: Emergency; onTrack: 
             </span>
           </div>
           <div className="flex items-center gap-space-2 text-on-surface-variant">
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px]">priority_high</span>
+            <Icon name="priority_high" className="text-[18px]" />
             <span className="font-label-md text-label-md">{emergency.urgency[0]}{emergency.urgency.slice(1).toLowerCase()} urgency</span>
           </div>
         </div>
@@ -223,7 +224,7 @@ export default function EmergencySosTracking() {
       <aside className="hidden lg:flex flex-col h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-border-subtle z-50 overflow-y-auto">
         <div className="flex items-center gap-3 px-space-6 py-space-6">
           <div className="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center">
-            <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-[22px]">ecg_heart</span>
+            <Icon name="ecg_heart" className="text-on-primary text-[22px]" />
           </div>
           <div className="flex flex-col">
             <span className="font-title-md text-title-md text-on-surface leading-none">LifeLink</span>
@@ -234,7 +235,7 @@ export default function EmergencySosTracking() {
         </div>
         <nav className="flex flex-col gap-space-1 px-space-3">
           {NAV.map((n) => (
-            <Link
+            <Link viewTransition
               key={n.path}
               to={n.path}
               className={`flex items-center gap-space-3 px-space-3 py-space-2 rounded-lg transition-all font-body-md text-body-md ${
@@ -243,12 +244,13 @@ export default function EmergencySosTracking() {
                   : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
               }`}
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[20px]">{n.icon}</span>
+              <Icon name={n.icon} className="text-[20px]" />
               <span>{n.label}</span>
             </Link>
           ))}
         </nav>
-      </aside>
+      <div data-account-slot className="mt-auto border-t border-outline-variant p-3" />
+</aside>
 
       <MobileNavDrawer
         open={mobileNavOpen}
@@ -264,7 +266,7 @@ export default function EmergencySosTracking() {
           <div className="flex items-center gap-space-3 min-w-0">
             <button
               type="button"
-              onClick={() => setMobileNavOpen(true)}
+              onClick={() => setMobileNavOpen(true)} data-mobile-nav-trigger
               aria-label="Open navigation menu"
               className="lg:hidden p-2 -ml-2 rounded-full text-on-surface-variant hover:bg-surface-container-low shrink-0"
             >
@@ -274,8 +276,8 @@ export default function EmergencySosTracking() {
           </div>
           <div className="flex items-center gap-space-3">
             <NotificationsBell buttonClassName="relative w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" />
-            <Link to="/profile" aria-label="Your profile" className="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
-              <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-[18px]">person</span>
+            <Link viewTransition to="/profile" aria-label="Your profile" className="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
+              <Icon name="person" className="text-on-primary text-[18px]" />
             </Link>
           </div>
         </header>
@@ -300,7 +302,7 @@ export default function EmergencySosTracking() {
                   onClick={() => setShowSos(true)}
                   className="inline-flex items-center gap-space-2 px-space-6 py-3 rounded-full bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg font-semibold shadow-level-2 transition-all active:scale-95 self-start"
                 >
-                  <span aria-hidden="true" className="material-symbols-outlined text-[20px]">e911_emergency</span>
+                  <Icon name="e911_emergency" className="text-[20px]" />
                   <span>Broadcast new SOS</span>
                 </button>
               </div>
@@ -355,7 +357,7 @@ export default function EmergencySosTracking() {
               {emergencies.data && visible.length === 0 && (
                 <div className="p-space-12 text-center flex flex-col items-center gap-space-4">
                   <div className="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant">
-                    <span aria-hidden="true" className="material-symbols-outlined text-[32px]">emergency</span>
+                    <Icon name="emergency" className="text-[32px]" />
                   </div>
                   <h4 className="font-headline-sm text-headline-sm text-on-surface">
                     {tab === "all" ? "No emergencies yet" : `No ${tab} emergencies`}
@@ -373,7 +375,7 @@ export default function EmergencySosTracking() {
                     <li key={e.id} className="p-space-5 flex flex-col sm:flex-row sm:items-center justify-between gap-space-3">
                       <div className="flex items-start gap-space-3 min-w-0">
                         <span className="w-10 h-10 rounded-full bg-error/10 text-error flex items-center justify-center flex-shrink-0">
-                          <span aria-hidden="true" className="material-symbols-outlined text-[20px]">emergency</span>
+                          <Icon name="emergency" className="text-[20px]" />
                         </span>
                         <div className="min-w-0">
                           <p className="font-label-lg text-label-lg text-on-surface">

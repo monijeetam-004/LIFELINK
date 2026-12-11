@@ -340,7 +340,7 @@ def simulate(
     if lo is None and hi is None:
         raise TelemetryError("This shipment has no temperature range to simulate against")
     centre = ((lo if lo is not None else hi - 10) + (hi if hi is not None else lo + 10)) / 2
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # nosec B311  (demo telemetry only)
     start = shipment.dispatched_at or utcnow() - timedelta(minutes=minutes)
     readings: list[ReadingIn] = []
     for m in range(0, minutes + 1, interval_minutes):

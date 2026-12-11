@@ -35,7 +35,7 @@ export default function AccessDenied() {
               Go to my dashboard
             </button>
           ) : (
-            <Link
+            <Link viewTransition
               to="/login"
               className="bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md px-6 py-3 rounded-lg transition-all"
             >

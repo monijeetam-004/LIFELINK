@@ -38,6 +38,8 @@ import {
 } from "../lib/domain";
 import DonationVerificationBadge, { canRequestCertificate } from "../components/DonationVerificationBadge";
 import { useLiveFallbackInterval } from "../lib/realtime";
+import { Icon } from "../components/ui/Icon";
+import GettingStarted from "../components/GettingStarted";
 
 const DONATION_INTERVAL_DAYS = 56;
 
@@ -193,9 +195,9 @@ export default function DonorDashboard() {
     <div className="flex items-center gap-4">
     <span className="font-headline-md text-headline-md font-extrabold text-primary tracking-tight">LifeLink</span>
     <div className="hidden md:flex gap-6 ml-8">
-    <Link className="text-primary font-bold border-b-2 border-primary py-4 transition-all" to="/donor/milestones">Impact</Link>
-    <Link className="text-on-surface-variant hover:text-primary transition-colors py-4" to="/donor/eligibility">Eligibility</Link>
-    <Link className="text-on-surface-variant hover:text-primary transition-colors py-4" to="/donor/ready-console">Ready</Link>
+    <Link viewTransition className="text-primary font-bold border-b-2 border-primary py-4 transition-all" to="/donor/milestones">Impact</Link>
+    <Link viewTransition className="text-on-surface-variant hover:text-primary transition-colors py-4" to="/donor/eligibility">Eligibility</Link>
+    <Link viewTransition className="text-on-surface-variant hover:text-primary transition-colors py-4" to="/donor/ready-console">Ready</Link>
     </div>
     </div>
     <div className="flex items-center gap-4">
@@ -205,12 +207,12 @@ export default function DonorDashboard() {
         export) for every donor -- someone else's face shown as the signed-in
         donor. Now: a real link to the help page, and the donor's own
         initials. */}
-    <Link
+    <Link viewTransition
       to="/help"
       aria-label="Help and guidelines"
       className="p-2 text-on-surface-variant hover:bg-surface-container rounded-full transition-colors"
     >
-    <span className="material-symbols-outlined" aria-hidden="true" data-icon="help_outline">help_outline</span>
+    <Icon name="help_outline" data-icon="help_outline" />
     </Link>
     <div
       className="w-10 h-10 rounded-full border-2 border-primary-fixed bg-primary-container text-on-primary-container flex items-center justify-center font-bold"
@@ -224,7 +226,9 @@ export default function DonorDashboard() {
     <main className="pt-24 pb-24 md:pb-8 px-4 md:px-margin-desktop max-w-[1440px] mx-auto">
     <div className="grid grid-cols-1 md:grid-cols-12 gap-gutter">
 
-    <section className="col-span-12 mb-4">
+    <div className="col-span-12 empty:hidden"><GettingStarted /></div>
+
+    <section data-reveal className="col-span-12 mb-4">
     <h1 className="font-headline-xl text-headline-xl text-text-main">Welcome back, {firstName}.</h1>
     <p className="font-body-lg text-body-lg text-on-surface-variant mt-2">Your next donation could save up to 3 lives. Here is your current readiness status.</p>
     {actionError && (
@@ -266,14 +270,15 @@ export default function DonorDashboard() {
             : "bg-surface-container-high text-on-surface-variant border border-border-subtle"
         }`}
       >
-        <span aria-hidden="true" className="material-symbols-outlined text-[18px]">location_on</span>
+        <Icon name="location_on" className="text-[18px]" />
         {profile.data?.share_location ? "Sharing approx. location" : "Share approx. location"}
       </button>
       {profile.data && !profile.data.blood_type && (
         <div className="inline-flex items-center gap-2 text-sm text-error">
-          <span aria-hidden="true" className="material-symbols-outlined text-[18px]">error</span>
+          <Icon name="error" className="text-[18px]" />
           Set your blood group:
           <select
+            aria-label="Your blood group"
             className="border border-error/40 rounded-lg px-2 py-1 bg-surface"
             defaultValue=""
             onChange={(e) => e.target.value && bloodTypeMut.mutate(e.target.value as BloodType)}
@@ -336,8 +341,8 @@ export default function DonorDashboard() {
     {/* Phase L: both were <button>s with no action. Appointment requests
         and the eligibility criteria both live on the Eligibility Center
         (POST /donors/me/appointments). */}
-    <Link to="/donor/eligibility" className="flex-1 text-center bg-primary text-on-primary py-3 px-4 rounded-xl font-label-md hover:bg-primary-container transition-colors shadow-sm">Pre-Schedule Now</Link>
-    <Link to="/donor/eligibility" className="flex-1 text-center border border-border-subtle py-3 px-4 rounded-xl font-label-md hover:bg-surface-container-low transition-colors">Review Criteria</Link>
+    <Link viewTransition to="/donor/eligibility" className="flex-1 text-center bg-primary text-on-primary py-3 px-4 rounded-xl font-label-md hover:bg-primary-container transition-colors shadow-sm">Pre-Schedule Now</Link>
+    <Link viewTransition to="/donor/eligibility" className="flex-1 text-center border border-border-subtle py-3 px-4 rounded-xl font-label-md hover:bg-surface-container-low transition-colors">Review Criteria</Link>
     </div>
     </div>
 
@@ -353,7 +358,7 @@ export default function DonorDashboard() {
     <div className="space-y-6">
     <div className="flex items-center gap-4">
     <div className="w-12 h-12 bg-white/10 rounded-lg flex items-center justify-center">
-    <span aria-hidden="true" className="material-symbols-outlined" data-icon="person_add">person_add</span>
+    <Icon name="person_add" data-icon="person_add" />
     </div>
     <div>
     <p className="font-headline-md text-headline-md leading-none">{donations.data?.length ?? "—"}</p>
@@ -362,7 +367,7 @@ export default function DonorDashboard() {
     </div>
     <div className="flex items-center gap-4">
     <div className="w-12 h-12 bg-white/10 rounded-lg flex items-center justify-center">
-    <span aria-hidden="true" className="material-symbols-outlined" data-icon="check_circle" style={{fontVariationSettings: '\'FILL\' 1'}}>check_circle</span>
+    <Icon name="check_circle" data-icon="check_circle" filled />
     </div>
     <div>
     <p className="font-headline-md text-headline-md leading-none">{donations.data ? unitsGiven : "—"}</p>
@@ -387,7 +392,7 @@ export default function DonorDashboard() {
         still a clearly visible pulse for drawing attention to an open
         emergency, but its floor stays above 4.5:1 (measured ~5.1:1)
         throughout the whole cycle. */}
-    <span aria-hidden="true" className="material-symbols-outlined animate-pulse-soft" data-icon="emergency">emergency</span>
+    <Icon name="emergency" className="animate-pulse-soft" data-icon="emergency" />
     <h3 className="font-headline-md text-headline-md">Open Requests You Can Help</h3>
     </div>
     <span className="bg-error-container text-on-error-container px-3 py-1 rounded-full font-label-sm">{open.data?.length ?? 0} open</span>
@@ -421,7 +426,7 @@ export default function DonorDashboard() {
       <h4 className="font-label-md text-label-md text-text-main">{r.hospital_name || r.patient_name || "Patient request"}</h4>
       <p className="font-body-sm text-body-sm text-on-surface-variant">Needs {r.units_needed} unit(s) {BLOOD_LABEL[r.blood_type]} · {r.urgency.toLowerCase()}</p>
       <p className="font-label-sm text-label-sm text-secondary mt-1 flex items-center gap-1">
-      <span aria-hidden="true" className="material-symbols-outlined text-[16px]" data-icon="location_on">location_on</span> {r.city || "Location not specified"}
+      <Icon name="location_on" className="text-[16px]" data-icon="location_on" /> {r.city || "Location not specified"}
       </p>
       </div>
       </div>
@@ -483,7 +488,7 @@ export default function DonorDashboard() {
         icon -- Tailwind's default animate-pulse (1<->0.5) drops this
         text-error icon below AA for part of every cycle; animate-pulse-subtle
         (1<->0.8, index.css) keeps it above 4.5:1 throughout. */}
-    <span aria-hidden="true" className="material-symbols-outlined animate-pulse-subtle" style={{fontVariationSettings: "'FILL' 1"}}>e911_emergency</span>
+    <Icon name="e911_emergency" className="animate-pulse-subtle" filled />
     <h3 className="font-headline-md text-headline-md">Active Emergencies Near You</h3>
     </div>
     <span className="bg-error-container text-on-error-container px-3 py-1 rounded-full font-label-sm">{emergencies.data.length} live</span>
@@ -546,7 +551,7 @@ export default function DonorDashboard() {
             onClick={() => navigate(`/certificate/${cert.id}`)}
             className="font-label-sm text-label-sm text-secondary hover:underline whitespace-nowrap flex items-center gap-1"
           >
-            <span aria-hidden="true" className="material-symbols-outlined text-[16px]">workspace_premium</span>
+            <Icon name="workspace_premium" className="text-[16px]" />
             Certificate
           </button>
         ) : canRequestCertificate(d) ? (
@@ -555,7 +560,7 @@ export default function DonorDashboard() {
             disabled={certMut.isPending}
             className="font-label-sm text-label-sm text-on-surface-variant hover:text-primary whitespace-nowrap disabled:opacity-50 flex items-center gap-1"
           >
-            <span aria-hidden="true" className="material-symbols-outlined text-[16px]">verified</span>
+            <Icon name="verified" className="text-[16px]" />
             Get certificate
           </button>
         ) : (
@@ -580,7 +585,7 @@ export default function DonorDashboard() {
             · request {m.status.toLowerCase()}
           </p>
         </div>
-        <span aria-hidden="true" className="material-symbols-outlined text-on-surface-variant" data-icon="history">history</span>
+        <Icon name="history" className="text-on-surface-variant" data-icon="history" />
       </li>
     ))}
     </ul>
@@ -592,22 +597,25 @@ export default function DonorDashboard() {
     </main>
 
     <nav aria-label="Donor sections" className="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2 bg-surface border-t border-border-subtle shadow-lg md:hidden">
-    <Link className="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-2xl px-4 py-1" to="/donor/milestones">
-    <span className="material-symbols-outlined" aria-hidden="true" data-icon="favorite" style={{fontVariationSettings: '\'FILL\' 1'}}>favorite</span>
+    <Link viewTransition className="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-2xl px-4 py-1" to="/donor/milestones">
+    <Icon name="favorite" data-icon="favorite" filled />
     <span className="font-label-sm text-label-sm">Impact</span>
     </Link>
-    <Link className="flex flex-col items-center justify-center text-on-surface-variant" to="/donor/eligibility">
-    <span className="material-symbols-outlined" aria-hidden="true" data-icon="check_circle">check_circle</span>
+    <Link viewTransition className="flex flex-col items-center justify-center text-on-surface-variant" to="/donor/eligibility">
+    <Icon name="check_circle" data-icon="check_circle" />
     <span className="font-label-sm text-label-sm">Eligibility</span>
     </Link>
-    <Link className="flex flex-col items-center justify-center text-on-surface-variant" to="/donor/ready-console">
-    <span className="material-symbols-outlined" aria-hidden="true" data-icon="verified">verified</span>
+    <Link viewTransition className="flex flex-col items-center justify-center text-on-surface-variant" to="/donor/ready-console">
+    <Icon name="verified" data-icon="verified" />
     <span className="font-label-sm text-label-sm">Ready</span>
     </Link>
-    <Link className="flex flex-col items-center justify-center text-on-surface-variant" to="/profile">
-    <span className="material-symbols-outlined" aria-hidden="true" data-icon="person">person</span>
+    <Link viewTransition className="flex flex-col items-center justify-center text-on-surface-variant" to="/profile">
+    <Icon name="person" data-icon="person" />
     <span className="font-label-sm text-label-sm">Account</span>
     </Link>
+    {/* This bar already has an Account tab, so the floating account chip
+        (AccountMenu) stays away on phones instead of covering "Impact". */}
+    <span data-account-slot="own" aria-hidden="true" className="absolute h-0 w-0" />
     </nav>
     <EmergencyTrackDrawer emergencyId={emTrackId} onClose={() => setEmTrackId(null)} mode="responder" />
     </>

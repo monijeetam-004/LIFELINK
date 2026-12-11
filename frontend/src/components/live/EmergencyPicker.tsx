@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { useAuth } from "../../lib/auth";
+import { toApiError } from "../../lib/api";
 import { listActiveEmergencies, listAdminEmergencies, listEmergencies } from "../../lib/domain";
 
 /** Emergencies the signed-in user may look at: their own (patient/family),
@@ -27,13 +28,32 @@ export default function EmergencyPicker({ value, onChange }: { value: string; on
         value={value}
         onChange={(e) => onChange(e.target.value)}
       >
-        <option value="">{q.isLoading ? "Loading…" : rows.length ? "Choose an emergency…" : "No emergencies available"}</option>
+        <option value="">
+          {q.isLoading
+            ? "Loading…"
+            : q.isError
+              ? "Couldn't load emergencies"
+              : rows.length
+                ? "Choose an emergency…"
+                : "No emergencies available"}
+        </option>
         {rows.map((e) => (
           <option key={e.id} value={e.id}>
             {e.blood_type?.replace("_", " ") ?? "type unknown"} · {e.status} · {new Date(e.created_at).toLocaleString()} · {e.id.slice(0, 8)}
           </option>
         ))}
       </select>
+      {q.isError && (
+        <span role="alert" className="text-error text-body-sm">
+          {toApiError(q.error).detail}{" "}
+          <button type="button" className="underline" onClick={() => void q.refetch()}>Try again</button>
+        </span>
+      )}
+      {q.isSuccess && rows.length === 0 && (
+        <span className="text-on-surface-variant text-body-sm">
+          Nothing to show yet. Emergencies you raise, or that are offered to you, appear here.
+        </span>
+      )}
     </label>
   );
 }
