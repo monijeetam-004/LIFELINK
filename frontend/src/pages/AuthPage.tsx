@@ -1,24 +1,14 @@
-import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Mail,
-  Lock,
-  User,
-  Eye,
-  EyeOff,
-  Droplet,
-  HeartPulse,
-  Building2,
-  Users,
-  ArrowRight,
-  Loader2,
-  Sparkles,
-} from "lucide-react";
-import ShaderBackground from "../components/ShaderBackground";
+import { useEffect, useState } from "react";
+import { clearAccountDeletedNotice, peekAccountDeletedNotice } from "../lib/accountNotice";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ArrowRight, Building2, Droplet, HeartPulse, Loader2, Search, Users } from "lucide-react";
+
+import AuthAside from "../components/auth/AuthAside";
+import { EyeMorphIcon } from "../components/ui/motion";
 import { useAuth } from "../lib/auth";
 import { homeForRole } from "../lib/roles";
 import { toApiError } from "../lib/api";
+import { useRetrigger } from "../lib/motion";
 import type { Role } from "../lib/types";
 
 type Mode = "login" | "register";
@@ -32,51 +22,54 @@ interface RoleOption {
 
 // Roles a user may self-register as. ADMIN accounts are provisioned by the team.
 const ROLES: RoleOption[] = [
-  { id: "PATIENT", label: "Patient", desc: "Request blood & track matches", icon: HeartPulse },
-  { id: "FAMILY", label: "Family", desc: "Act on behalf of a patient", icon: Users },
-  { id: "DONOR", label: "Donor", desc: "Manage availability & donations", icon: Droplet },
-  { id: "HOSPITAL", label: "Hospital Staff", desc: "Coordinate inventory & requests", icon: Building2 },
+  { id: "PATIENT", label: "Patient", desc: "Request blood and follow the match", icon: HeartPulse },
+  { id: "FAMILY", label: "Family", desc: "Act for a patient you are linked to", icon: Users },
+  { id: "DONOR", label: "Donor", desc: "Set availability, answer requests", icon: Droplet },
+  { id: "HOSPITAL", label: "Hospital staff", desc: "Inventory, requests and transfers", icon: Building2 },
 ];
 
-const QUOTES = [
-  { stat: "12 min", label: "Average time to match a critical request" },
-  { stat: "50k+", label: "Verified donors across the network" },
-  { stat: "98.4%", label: "Successful match rate last quarter" },
-  { stat: "24/7", label: "Emergency coordination with partner hospitals" },
-];
+const field =
+  "w-full rounded-md border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-body-lg text-on-surface placeholder:text-on-surface-variant/70 transition-[border-color,box-shadow] duration-base ease-out hover:border-outline focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/15";
 
 /**
  * LifeLink authentication gateway — the app's real entry point.
- * Split-screen: left is the living brand surface (shader + rotating impact
- * stats), right is the login/register card with role selection. Submitting
- * calls the backend auth API; the session is held in an httpOnly cookie.
+ * Left: what LifeLink is, in verifiable statements, plus a live red-cell
+ * compatibility chart. Right: sign in / create account. Submitting calls the
+ * backend auth API; the session is held in an httpOnly cookie.
+ *
+ * Redesign (Dec 2026): the rotating "12 min / 50k+ donors / 98.4% / 24/7"
+ * panel was removed -- none of those numbers came from data.
  */
 export default function AuthPage() {
   const navigate = useNavigate();
   const { user, loading, login, register } = useAuth();
-  const [mode, setMode] = useState<Mode>("login");
+  const { pathname } = useLocation();
+  // /register links (from verify-email, the help centre, shared links) open the sign-up form directly
+  const [mode, setMode] = useState<Mode>(pathname === "/register" ? "register" : "login");
   const [role, setRole] = useState<Role>("PATIENT");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [quoteIndex, setQuoteIndex] = useState(0);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [formRef, shake] = useRetrigger<HTMLFormElement>("shake");
+  // Set by Settings → Delete account just before the session is dropped
+  // (lib/accountNotice.ts); read once, then forgotten.
+  const [accountDeleted] = useState(peekAccountDeletedNotice);
+  useEffect(() => clearAccountDeletedNotice(), []);
 
-  useEffect(() => {
-    const t = setInterval(() => setQuoteIndex((i) => (i + 1) % QUOTES.length), 3800);
-    return () => clearInterval(t);
-  }, []);
-
-  // Already signed in (e.g. came back to "/" or "/login" with a live
-  // session) — send straight to their dashboard instead of showing the
-  // auth form again.
+  // Already signed in -- go straight to the dashboard.
   useEffect(() => {
     if (!loading && user && user.is_email_verified) {
       navigate(homeForRole(user.role), { replace: true });
     }
   }, [loading, user, navigate]);
+
+  function switchMode(next: Mode) {
+    setMode(next);
+    setError("");
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -88,211 +81,128 @@ export default function AuthPage() {
         navigate("/verify-email", { replace: true });
         return;
       }
-      const user = await login(email, password);
-      if (!user.is_email_verified) {
+      const signedIn = await login(email, password);
+      if (!signedIn.is_email_verified) {
         navigate("/verify-email", { replace: true });
         return;
       }
-      navigate(homeForRole(user.role), { replace: true });
+      navigate(homeForRole(signedIn.role), { replace: true });
     } catch (err) {
       setError(toApiError(err).detail);
       setSubmitting(false);
+      shake();
     }
   }
 
+  const registering = mode === "register";
+
   return (
-    <div className="min-h-screen w-full flex bg-background dark:bg-inverse-surface overflow-hidden">
-      {/* Left — brand / impact panel */}
-      <div className="relative hidden lg:flex lg:w-[46%] xl:w-[42%] flex-col justify-between overflow-hidden bg-[#0c0f14] text-white p-12">
-        <div className="absolute inset-0 opacity-60">
-          <ShaderBackground className="w-full h-full" />
-        </div>
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0c0f14]/70 via-[#0c0f14]/60 to-[#0c0f14]/90" />
+    <div className="min-h-screen w-full flex bg-background">
+      <AuthAside />
 
-        <div className="relative z-10 flex items-center gap-3">
-          <img alt="LifeLink" className="h-9 w-9 object-contain rounded-lg bg-white/10 p-1" src="/reference/lifelink-logo.png" />
-          <span className="font-headline-md text-headline-md font-bold tracking-tight">LifeLink</span>
-        </div>
+      <main className="flex-1 flex items-center justify-center px-5 py-10 sm:px-10">
+        <div className="w-full max-w-[420px] animate-[rise-in_420ms_var(--ease-out)_both]">
+          <Link viewTransition to="/" className="flex items-center gap-2.5 mb-10 lg:hidden">
+            <img alt="" aria-hidden="true" className="h-8 w-8" src="/brand/lifelink-logo.svg" />
+            <span className="text-[20px] font-bold tracking-tight text-on-surface">LifeLink</span>
+          </Link>
 
-        <div className="relative z-10">
-          <div className="inline-flex items-center gap-2 bg-white/10 border border-white/15 rounded-full px-4 py-1.5 mb-8 backdrop-blur-sm">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-red-400"></span>
-            </span>
-            <span className="text-white/90 font-label-md text-label-md">Real-time Emergency Network Active</span>
-          </div>
-
-          <h1 className="font-headline-xl text-headline-xl md:text-[44px] md:leading-[1.12] tracking-tight mb-5">
-            Every second counts.
-            <br />
-            <span className="bg-gradient-to-r from-red-400 to-orange-300 bg-clip-text text-transparent">
-              Let's get you where you're needed.
-            </span>
-          </h1>
-          <p className="text-white/70 font-body-md text-body-md max-w-sm mb-10">
-            One account, five ways in — patients, families, donors, hospitals and admins each land straight on the tools built for them.
+          <h2 className="text-[28px] leading-tight font-bold tracking-tight text-on-surface">
+            {registering ? "Create your account" : "Sign in to LifeLink"}
+          </h2>
+          <p className="mt-2 text-body-md text-on-surface-variant">
+            {registering
+              ? "Choose how you take part. You can be linked to a hospital or patient later."
+              : "Use the email you registered with."}
           </p>
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={quoteIndex}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.4 }}
-              className="border-l-2 border-red-400/60 pl-5"
-            >
-              <div className="font-headline-lg text-headline-lg font-bold text-white">{QUOTES[quoteIndex].stat}</div>
-              <div className="text-white/60 font-body-sm text-body-sm mt-1">{QUOTES[quoteIndex].label}</div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-
-        <div className="relative z-10 flex items-center gap-1.5">
-          {QUOTES.map((_, i) => (
-            <span key={i} className={`h-1 rounded-full transition-all duration-500 ${i === quoteIndex ? "w-6 bg-red-400" : "w-1.5 bg-white/25"}`} />
-          ))}
-        </div>
-      </div>
-
-      {/* Right — auth card */}
-      <div className="relative flex-1 flex items-center justify-center px-6 py-10 sm:px-10">
-        <div className="absolute inset-0 -z-10 opacity-[0.08] lg:hidden">
-          <ShaderBackground className="w-full h-full" />
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: "easeOut" }}
-          className="w-full max-w-md"
-        >
-          <div className="flex items-center gap-3 mb-8 lg:hidden">
-            <img alt="LifeLink" className="h-8 w-8 object-contain" src="/reference/lifelink-logo.png" />
-            <span className="text-headline-md font-headline-md font-bold text-primary">LifeLink</span>
-          </div>
-
-          <div className="mb-7">
-            <h2 className="font-headline-lg text-headline-lg text-on-surface dark:text-white tracking-tight">
-              {mode === "login" ? "Welcome back" : "Create your account"}
-            </h2>
-            <p className="text-on-surface-variant dark:text-white/60 font-body-sm text-body-sm mt-2">
-              {mode === "login" ? "Sign in to reach your dashboard." : "Join the network — it takes under a minute."}
-            </p>
-          </div>
-
-          {/* Mode switch */}
-          <div className="relative grid grid-cols-2 bg-surface-container-low dark:bg-white/5 rounded-xl p-1 mb-7">
-            <motion.div
-              className="absolute inset-y-1 w-[calc(50%-4px)] bg-surface dark:bg-white/15 rounded-lg shadow-sm"
-              animate={{ x: mode === "login" ? 0 : "calc(100% + 8px)" }}
-              transition={{ type: "spring", stiffness: 400, damping: 32 }}
+          {/* Mode switch: the indicator slides between the two options. */}
+          <div className="relative mt-7 grid grid-cols-2 rounded-md border border-outline-variant bg-surface-container-low p-1" role="tablist" aria-label="Account">
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-[5px] bg-surface-container-lowest shadow-level-1 transition-transform duration-slow ease-out"
+              style={{ transform: registering ? "translateX(100%)" : "none" }}
             />
-            <button
-              type="button"
-              onClick={() => {
-                setMode("login");
-                setError("");
-              }}
-              className={`relative z-10 py-2.5 rounded-lg font-label-md text-label-md transition-colors ${
-                mode === "login" ? "text-primary dark:text-white" : "text-on-surface-variant dark:text-white/50"
-              }`}
-            >
-              Sign in
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode("register");
-                setError("");
-              }}
-              className={`relative z-10 py-2.5 rounded-lg font-label-md text-label-md transition-colors ${
-                mode === "register" ? "text-primary dark:text-white" : "text-on-surface-variant dark:text-white/50"
-              }`}
-            >
-              Create account
-            </button>
+            {(["login", "register"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="tab"
+                aria-selected={mode === m}
+                onClick={() => switchMode(m)}
+                className={`relative z-10 py-2 text-label-lg font-label-lg transition-colors duration-base ${
+                  mode === m ? "text-on-surface" : "text-on-surface-variant hover:text-on-surface"
+                }`}
+              >
+                {m === "login" ? "Sign in" : "Create account"}
+              </button>
+            ))}
           </div>
 
-          {/* Role picker — register only */}
-          <AnimatePresence initial={false}>
-            {mode === "register" && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.25 }}
-                className="overflow-hidden"
-              >
-                <div className="mb-7">
-                  <span className="text-label-sm font-label-sm text-on-surface-variant dark:text-white/50 uppercase tracking-wider">
-                    I am a
-                  </span>
-                  <div className="grid grid-cols-2 gap-3 mt-3">
+          {accountDeleted && (
+            <p
+              role="status"
+              className="mt-6 rounded-md border border-success/30 bg-success/10 px-3 py-2 text-body-sm text-on-surface"
+            >
+              <strong className="font-semibold">Your account was deleted.</strong> Your personal details were erased and
+              you've been signed out everywhere. You're welcome back any time.
+            </p>
+          )}
+
+          <form ref={formRef} onSubmit={handleSubmit} className="mt-7 flex flex-col gap-5" noValidate={false}>
+            {/* Role picker + name: register only (height animates open). */}
+            <div className="disclosure-panel" data-open={registering} aria-hidden={!registering}>
+              <div inert={!registering}>
+                <fieldset>
+                  <legend className="text-label-md font-label-md text-on-surface">I am a</legend>
+                  <div className="mt-2.5 grid grid-cols-2 gap-2.5">
                     {ROLES.map((r) => {
-                      const Icon = r.icon;
+                      const Glyph = r.icon;
                       const active = role === r.id;
                       return (
                         <button
                           type="button"
                           key={r.id}
                           onClick={() => setRole(r.id)}
-                          className={`text-left rounded-xl border p-3.5 transition-all ${
+                          aria-pressed={active}
+                          className={`group text-left rounded-md border p-3 transition-[border-color,background-color,box-shadow] duration-base ease-out ${
                             active
-                              ? "border-primary bg-primary/5 dark:bg-white/10 shadow-sm"
-                              : "border-outline-variant dark:border-white/10 hover:border-primary/40 hover:bg-surface-container-low dark:hover:bg-white/5"
+                              ? "border-primary bg-primary/[0.04] shadow-[inset_0_0_0_1px_theme(colors.primary)]"
+                              : "border-outline-variant bg-surface-container-lowest hover:border-outline"
                           }`}
                         >
-                          <Icon className={`h-5 w-5 mb-2 ${active ? "text-primary dark:text-red-300" : "text-on-surface-variant dark:text-white/50"}`} />
-                          <div className={`font-label-md text-label-md ${active ? "text-on-surface dark:text-white" : "text-on-surface dark:text-white/80"}`}>
-                            {r.label}
-                          </div>
-                          <div className="text-on-surface-variant dark:text-white/40 text-[11px] leading-tight mt-0.5">{r.desc}</div>
+                          <span className="flex items-center gap-2">
+                            <Glyph aria-hidden="true" strokeWidth={1.75} className={`h-4 w-4 transition-colors ${active ? "text-primary" : "text-on-surface-variant"}`} />
+                            <span className="text-label-lg font-label-lg text-on-surface">{r.label}</span>
+                          </span>
+                          <span className="mt-1 block text-[12px] leading-snug text-on-surface-variant">{r.desc}</span>
                         </button>
                       );
                     })}
                   </div>
+                </fieldset>
+                <div className="mt-5">
+                  <label htmlFor="auth-name" className="mb-1.5 block text-label-md font-label-md text-on-surface">
+                    Full name
+                  </label>
+                  <input
+                    id="auth-name"
+                    type="text"
+                    required={registering}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Full name"
+                    autoComplete="name"
+                    className={field}
+                  />
                 </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+              </div>
+            </div>
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <AnimatePresence initial={false}>
-              {mode === "register" && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.25 }}
-                  className="overflow-hidden"
-                >
-                  <div className="relative">
-                    <label htmlFor="auth-name" className="sr-only">
-                      Full name
-                    </label>
-                    <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-on-surface-variant dark:text-white/40" />
-                    <input
-                      id="auth-name"
-                      type="text"
-                      required={mode === "register"}
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Full name"
-                      autoComplete="name"
-                      className="w-full pl-11 pr-4 py-3 rounded-xl border border-outline-variant dark:border-white/10 bg-surface dark:bg-white/5 text-on-surface dark:text-white font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
-                    />
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            <div className="relative">
-              <label htmlFor="auth-email" className="sr-only">
-                Email address
+            <div className={registering ? "" : "-mt-5"}>
+              <label htmlFor="auth-email" className="mb-1.5 block text-label-md font-label-md text-on-surface">
+                Email
               </label>
-              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-on-surface-variant dark:text-white/40" />
               <input
                 id="auth-email"
                 type="email"
@@ -301,47 +211,54 @@ export default function AuthPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Email address"
                 autoComplete="email"
-                className="w-full pl-11 pr-4 py-3 rounded-xl border border-outline-variant dark:border-white/10 bg-surface dark:bg-white/5 text-on-surface dark:text-white font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
+                inputMode="email"
+                className={field}
               />
             </div>
 
-            <div className="relative">
-              <label htmlFor="auth-password" className="sr-only">
+            <div>
+              <label htmlFor="auth-password" className="mb-1.5 block text-label-md font-label-md text-on-surface">
                 Password
               </label>
-              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-on-surface-variant dark:text-white/40" />
-              <input
-                id="auth-password"
-                type={showPassword ? "text" : "password"}
-                required
-                minLength={mode === "register" ? 8 : undefined}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Password"
-                autoComplete={mode === "register" ? "new-password" : "current-password"}
-                className="w-full pl-11 pr-11 py-3 rounded-xl border border-outline-variant dark:border-white/10 bg-surface dark:bg-white/5 text-on-surface dark:text-white font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((s) => !s)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant dark:text-white/40 hover:text-primary transition-colors"
-                tabIndex={-1}
-              >
-                {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
-              </button>
+              <div className="relative">
+                <input
+                  id="auth-password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  minLength={registering ? 8 : undefined}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Password"
+                  autoComplete={registering ? "new-password" : "current-password"}
+                  aria-describedby={registering ? "auth-password-hint" : undefined}
+                  className={`${field} pr-11`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((s) => !s)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
+                >
+                  <EyeMorphIcon hidden={!showPassword} />
+                </button>
+              </div>
+              {!registering && (
+                <div className="mt-2 flex justify-end">
+                  <Link viewTransition to="/forgot-password" className="text-body-sm text-secondary underline-offset-4 hover:underline">
+                    Forgot password?
+                  </Link>
+                </div>
+              )}
+              {registering && (
+                <p id="auth-password-hint" className="mt-1.5 text-body-sm text-on-surface-variant">
+                  At least 8 characters. A short phrase is easier to remember than symbols.
+                </p>
+              )}
             </div>
 
-            {mode === "login" && (
-              <div className="flex justify-end -mt-1">
-                <Link to="/forgot-password" className="text-secondary text-body-sm font-body-sm hover:underline">
-                  Forgot password?
-                </Link>
-              </div>
-            )}
-
             {error && (
-              <p className="text-error text-body-sm font-body-sm -mt-1" role="alert">
+              <p className="-mt-1 flex gap-2 rounded-md border border-error/25 bg-error-container/50 px-3 py-2 text-body-sm text-on-error-container" role="alert">
                 {error}
               </p>
             )}
@@ -349,56 +266,52 @@ export default function AuthPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="mt-2 w-full bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md py-3.5 rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:scale-[0.99] transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:hover:translate-y-0"
+              className="group mt-1 flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-3 text-label-lg font-label-lg text-on-primary shadow-level-1 hover:bg-primary-container disabled:opacity-70"
             >
               {submitting ? (
                 <>
-                  <Loader2 className="h-4.5 w-4.5 animate-spin" />
-                  {mode === "login" ? "Signing in…" : "Creating account…"}
+                  <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+                  {registering ? "Creating account…" : "Signing in…"}
                 </>
               ) : (
                 <>
-                  {mode === "login" ? "Sign in" : "Create account"}
-                  <ArrowRight className="h-4.5 w-4.5" />
+                  {registering ? "Create account" : "Sign in"}
+                  <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform duration-base ease-out group-hover:translate-x-0.5" />
                 </>
               )}
             </button>
+
+            {registering && (
+              <p className="text-center text-body-sm text-on-surface-variant">
+                By creating an account you accept the{" "}
+                <Link viewTransition to="/terms" className="text-on-surface underline underline-offset-4">Terms</Link> and the{" "}
+                <Link viewTransition to="/privacy" className="text-on-surface underline underline-offset-4">Privacy notice</Link>.
+              </p>
+            )}
           </form>
 
-          <div className="flex items-center gap-3 my-7">
-            <div className="h-px flex-1 bg-outline-variant dark:bg-white/10" />
-            <span className="text-on-surface-variant dark:text-white/30 text-[11px] uppercase tracking-wider">or</span>
-            <div className="h-px flex-1 bg-outline-variant dark:bg-white/10" />
+          <div className="my-7 flex items-center gap-3" aria-hidden="true">
+            <div className="h-px flex-1 bg-outline-variant" />
+            <span className="text-[11px] uppercase tracking-[0.08em] text-on-surface-variant">or</span>
+            <div className="h-px flex-1 bg-outline-variant" />
           </div>
 
           <button
             type="button"
             onClick={() => navigate("/recommendation")}
-            className="w-full flex items-center justify-center gap-2 border-2 border-outline-variant dark:border-white/15 text-on-surface dark:text-white font-label-md text-label-md py-3 rounded-xl hover:bg-surface-container-low dark:hover:bg-white/5 transition-all"
+            className="lift flex w-full items-center justify-center gap-2 rounded-md border border-outline-variant bg-surface-container-lowest px-4 py-2.5 text-label-lg font-label-lg text-on-surface hover:border-outline"
           >
-            <Sparkles className="h-4 w-4 text-primary" />
+            <Search aria-hidden="true" className="h-4 w-4 text-primary" strokeWidth={1.75} />
             Explore an emergency search first
           </button>
 
-          <p className="text-center text-on-surface-variant dark:text-white/40 text-body-sm font-body-sm mt-8">
-            {mode === "login" ? (
-              <>
-                New to LifeLink?{" "}
-                <button type="button" onClick={() => setMode("register")} className="text-primary font-semibold hover:underline">
-                  Create an account
-                </button>
-              </>
-            ) : (
-              <>
-                Already registered?{" "}
-                <button type="button" onClick={() => setMode("login")} className="text-primary font-semibold hover:underline">
-                  Sign in
-                </button>
-              </>
-            )}
-          </p>
-        </motion.div>
-      </div>
+          <nav aria-label="Legal" className="mt-10 flex justify-center gap-5 text-body-sm text-on-surface-variant lg:hidden">
+            <Link viewTransition to="/terms" className="hover:text-on-surface">Terms</Link>
+            <Link viewTransition to="/privacy" className="hover:text-on-surface">Privacy</Link>
+            <Link viewTransition to="/help" className="hover:text-on-surface">Help</Link>
+          </nav>
+        </div>
+      </main>
     </div>
   );
 }

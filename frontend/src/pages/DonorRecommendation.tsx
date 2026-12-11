@@ -11,7 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import EmergencyPicker from "../components/live/EmergencyPicker";
 import LivePageShell from "../components/live/LivePageShell";
-import { toApiError } from "../lib/api";
+import { EmptyState, ErrorState, LoadingState } from "../components/ui/states";
 import { getEmergencyCandidates } from "../lib/domain";
 
 export default function DonorRecommendation() {
@@ -25,7 +25,14 @@ export default function DonorRecommendation() {
       intro="The live responder ranking for one of your emergencies, with the distance policy that was applied."
     >
       <EmergencyPicker value={eid} onChange={setEid} />
-      {q.isError && <p role="alert" className="text-error">{toApiError(q.error).detail}</p>}
+      {!eid && (
+        <EmptyState
+          title="Choose an emergency to see the ranking"
+          hint="Pick one of your emergencies above. LifeLink then lists the responders it would contact, in order, with the reason for each position."
+        />
+      )}
+      {eid && q.isLoading && <LoadingState label="Ranking responders…" />}
+      {q.isError && <ErrorState error={q.error} onRetry={() => void q.refetch()} title="The ranking didn't load" />}
       {m && (
         <>
           <p className="text-body-sm rounded-lg bg-surface-container-low p-3">

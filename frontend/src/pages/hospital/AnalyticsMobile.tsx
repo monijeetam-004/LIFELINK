@@ -32,6 +32,7 @@ import {
 } from "../../lib/domain";
 import { STOCK_TIER_STYLE, stockTier } from "./inventoryStatus";
 import NotificationsBell from "../../components/NotificationsBell";
+import { Icon } from "../../components/ui/Icon";
 
 const URGENCY_ORDER: Urgency[] = ["CRITICAL", "URGENT", "ROUTINE"];
 const URGENCY_COLOR: Record<Urgency, string> = {
@@ -318,7 +319,7 @@ export default function AnalyticsMobile() {
             <section className="bg-surface-container-lowest rounded-xl p-4 shadow-sm border border-border-subtle flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <h2 className="font-title-md text-title-md text-on-surface">Inventory health</h2>
-                <Link to="/hospital" className="text-secondary font-label-sm text-label-sm hover:underline">
+                <Link viewTransition to="/hospital" className="text-secondary font-label-sm text-label-sm hover:underline">
                   Manage
                 </Link>
               </div>
@@ -366,22 +367,20 @@ export default function AnalyticsMobile() {
         aria-label="Primary"
         className="fixed bottom-0 inset-x-0 z-40 bg-surface-container-lowest border-t border-border-subtle flex items-stretch justify-around h-16 max-w-lg mx-auto"
       >
-        <Link to="/hospital" className="flex-1 flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-primary">
-          <span aria-hidden="true" className="material-symbols-outlined text-[22px]">dashboard</span>
+        <Link viewTransition to="/hospital" className="flex-1 flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-primary">
+          <Icon name="dashboard" className="text-[22px]" />
           <span className="font-label-sm text-[10px]">Dashboard</span>
         </Link>
         <span className="flex-1 flex flex-col items-center justify-center gap-0.5 text-primary" aria-current="page">
-          <span aria-hidden="true" className="material-symbols-outlined text-[22px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-            analytics
-          </span>
+          <Icon name="analytics" className="text-[22px]" filled />
           <span className="font-label-sm text-[10px] font-bold">Analytics</span>
         </span>
-        <Link to="/notifications" className="flex-1 flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-primary">
-          <span aria-hidden="true" className="material-symbols-outlined text-[22px]">notifications</span>
+        <Link viewTransition to="/notifications" className="flex-1 flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-primary">
+          <Icon name="notifications" className="text-[22px]" />
           <span className="font-label-sm text-[10px]">Alerts</span>
         </Link>
-        <Link to="/profile" className="flex-1 flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-primary">
-          <span aria-hidden="true" className="material-symbols-outlined text-[22px]">account_circle</span>
+        <Link viewTransition to="/profile" className="flex-1 flex flex-col items-center justify-center gap-0.5 text-on-surface-variant hover:text-primary">
+          <Icon name="account_circle" className="text-[22px]" />
           <span className="font-label-sm text-[10px]">Profile</span>
         </Link>
       </nav>

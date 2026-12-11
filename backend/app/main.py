@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import (
+    account,
     admin,
     auth,
     blood_requests,
@@ -23,6 +24,7 @@ from app.api.routes import (
     notifications,
     pathways,
     patients,
+    product,
     shipments,
     shortlists,
     verifications,
@@ -76,7 +78,19 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     graph.close_driver()
 
 
-app = FastAPI(title="LifeLink API", version="0.1.0", lifespan=lifespan)
+# Security audit (2026-12): the interactive API docs and the OpenAPI schema
+# describe every route, parameter and error shape. Useful in development, but
+# in production they hand an attacker a complete map of the API, so they are
+# switched off there. Tests and local development keep them.
+_docs_enabled = not settings.is_production
+app = FastAPI(
+    title="LifeLink API",
+    version="0.1.0",
+    lifespan=lifespan,
+    docs_url="/docs" if _docs_enabled else None,
+    redoc_url="/redoc" if _docs_enabled else None,
+    openapi_url="/openapi.json" if _docs_enabled else None,
+)
 
 # Phase 28: registered first so it is the OUTERMOST middleware (Starlette
 # runs user middleware in the order added) -- the request ID must be bound
@@ -109,6 +123,9 @@ app.add_middleware(
     # the actual browser even though it's invisible to tests that talk to
     # the API directly (TestClient/httpx don't enforce CORS).
     allow_headers=["Content-Type", "X-Requested-With", "Authorization", "X-Request-Id"],
+    # The data-export download names its file in Content-Disposition; the
+    # SPA can only read that header cross-origin if it is exposed.
+    expose_headers=["Content-Disposition"],
 )
 
 # Phase 17: classify PostgreSQL/Redis connection-level failures as an honest
@@ -136,6 +153,8 @@ app.include_router(events.router)
 app.include_router(pathways.router)
 app.include_router(forecasts.router)
 app.include_router(shortlists.router)
+app.include_router(account.router)
+app.include_router(product.router)
 
 
 @app.get("/", tags=["meta"])

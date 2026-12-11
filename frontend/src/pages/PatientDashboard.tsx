@@ -29,6 +29,8 @@ import {
   isOpenRequestStatus,
 } from "../lib/domain";
 import { useLiveFallbackInterval } from "../lib/realtime";
+import { Icon } from "../components/ui/Icon";
+import GettingStarted from "../components/GettingStarted";
 
 const EMERGENCY_OPEN = ["ACTIVE", "ACKNOWLEDGED", "MATCHING", "ASSISTANCE_FOUND"];
 
@@ -133,28 +135,28 @@ export default function PatientDashboard() {
     <img alt="LifeLink Logo" className="w-10 h-10 object-contain" src="/brand/lifelink-logo.svg"/>
     <div>
     <h1 className="font-headline-md text-headline-md text-primary leading-tight">LifeLink</h1>
-    <p className="text-xs text-on-surface-variant font-label-md">Precision Support</p>
+    <p className="text-xs text-on-surface-variant font-label-md">Patient</p>
     </div>
     </div>
     <nav className="flex-1 space-y-1">
-    <Link className="flex items-center gap-3 bg-primary text-on-primary rounded-lg px-4 py-3 cursor-pointer transition-transform duration-200 active:scale-95" to="/patient">
-    <span aria-hidden="true" className="material-symbols-outlined" style={{fontVariationSettings: '\'FILL\' 1'}}>dashboard</span>
+    <Link viewTransition className="flex items-center gap-3 bg-primary text-on-primary rounded-lg px-4 py-3 cursor-pointer transition-transform duration-200 active:scale-95" to="/patient">
+    <Icon name="dashboard" filled />
     <span className="font-label-md text-label-md">Patient Overview</span>
     </Link>
-    <Link className="flex items-center gap-3 text-on-surface-variant px-4 py-3 hover:bg-surface-container-high rounded-lg cursor-pointer hover:translate-x-1 transition-all duration-200" to="/patient/find-donor">
-    <span aria-hidden="true" className="material-symbols-outlined">person_search</span>
+    <Link viewTransition className="flex items-center gap-3 text-on-surface-variant px-4 py-3 hover:bg-surface-container-high rounded-lg cursor-pointer hover:translate-x-1 transition-all duration-200" to="/patient/find-donor">
+    <Icon name="person_search" />
     <span className="font-label-md text-label-md">Find Donor</span>
     </Link>
-    <Link className="flex items-center gap-3 text-on-surface-variant px-4 py-3 hover:bg-surface-container-high rounded-lg cursor-pointer hover:translate-x-1 transition-all duration-200" to="/patient/sos-tracking">
-    <span aria-hidden="true" className="material-symbols-outlined">emergency</span>
+    <Link viewTransition className="flex items-center gap-3 text-on-surface-variant px-4 py-3 hover:bg-surface-container-high rounded-lg cursor-pointer hover:translate-x-1 transition-all duration-200" to="/patient/sos-tracking">
+    <Icon name="emergency" />
     <span className="font-label-md text-label-md">Emergency SOS &amp; Tracking</span>
     </Link>
-    <Link className="flex items-center gap-3 text-on-surface-variant px-4 py-3 hover:bg-surface-container-high rounded-lg cursor-pointer hover:translate-x-1 transition-all duration-200" to="/patient/new-request">
-    <span aria-hidden="true" className="material-symbols-outlined">add_circle</span>
+    <Link viewTransition className="flex items-center gap-3 text-on-surface-variant px-4 py-3 hover:bg-surface-container-high rounded-lg cursor-pointer hover:translate-x-1 transition-all duration-200" to="/patient/new-request">
+    <Icon name="add_circle" />
     <span className="font-label-md text-label-md">New Request (Guided)</span>
     </Link>
-    <Link className="flex items-center gap-3 text-on-surface-variant px-4 py-3 hover:bg-surface-container-high rounded-lg cursor-pointer hover:translate-x-1 transition-all duration-200" to="/patient/history">
-    <span aria-hidden="true" className="material-symbols-outlined">history</span>
+    <Link viewTransition className="flex items-center gap-3 text-on-surface-variant px-4 py-3 hover:bg-surface-container-high rounded-lg cursor-pointer hover:translate-x-1 transition-all duration-200" to="/patient/history">
+    <Icon name="history" />
     <span className="font-label-md text-label-md">Request History</span>
     </Link>
     </nav>
@@ -162,18 +164,15 @@ export default function PatientDashboard() {
     <button
       onClick={() => setShowNew(true)}
       className="w-full flex items-center justify-center gap-2 bg-secondary text-on-secondary py-3 rounded-lg font-label-md hover:opacity-90 transition-all active:scale-95">
-    <span aria-hidden="true" className="material-symbols-outlined text-sm">add</span>
+    <Icon name="add" className="text-sm" />
                     New Request
                 </button>
-    <Link className="flex items-center gap-3 text-on-surface-variant px-4 py-2 hover:bg-surface-container-high rounded-lg text-sm transition-all" to="/research-mode">
-    <span aria-hidden="true" className="material-symbols-outlined">library_books</span>
+    <Link viewTransition className="flex items-center gap-3 text-on-surface-variant px-4 py-2 hover:bg-surface-container-high rounded-lg text-sm transition-all" to="/research-mode">
+    <Icon name="library_books" />
                     Research Database
                 </Link>
-    <div className="flex items-center gap-3 px-4 py-2 text-sm text-on-surface-variant">
-    <span className="w-2 h-2 rounded-full bg-success"></span>
-                    System Status
-                </div>
-    </div>
+    <div data-account-slot className="mt-3 border-t border-outline-variant pt-3" />
+</div>
     </aside>
 
     <MobileNavDrawer
@@ -181,7 +180,7 @@ export default function PatientDashboard() {
       onClose={() => setMobileNavOpen(false)}
       activePath={location.pathname}
       title="LifeLink"
-      subtitle="Precision Support"
+      subtitle="Patient"
       sections={[
         { items: NAV },
         { heading: "More", items: [{ path: "/research-mode", icon: "library_books", label: "Research Database" }] },
@@ -195,7 +194,7 @@ export default function PatientDashboard() {
     <div className="md:hidden flex items-center gap-2">
     <button
       type="button"
-      onClick={() => setMobileNavOpen(true)}
+      onClick={() => setMobileNavOpen(true)} data-mobile-nav-trigger
       aria-label="Open navigation menu"
       className="p-2 -ml-2 rounded-full text-on-surface-variant hover:bg-surface-container-high"
     >
@@ -204,25 +203,25 @@ export default function PatientDashboard() {
     <img alt="LifeLink Logo" className="w-8 h-8" src="/brand/lifelink-logo.svg"/>
     </div>
     <div className="hidden md:flex items-center gap-4 text-on-surface-variant font-body-sm">
-    <Link className="hover:text-primary transition-colors" to="/help">Guidelines</Link>
-    <Link className="hover:text-primary transition-colors" to="/patient/history">Protocols</Link>
-    <Link className="hover:text-primary transition-colors" to="/decision-transparency">Analytics</Link>
+    <Link viewTransition className="hover:text-primary transition-colors" to="/help">Guidelines</Link>
+    <Link viewTransition className="hover:text-primary transition-colors" to="/patient/history">Protocols</Link>
+    <Link viewTransition className="hover:text-primary transition-colors" to="/decision-transparency">Analytics</Link>
     </div>
     </div>
     <div className="flex items-center gap-3">
     <button
       onClick={() => setShowSos(true)}
       className="hidden lg:flex items-center gap-2 bg-primary px-4 py-2 rounded-full text-white font-label-md hover:bg-primary-container transition-all active:scale-95">
-    <span aria-hidden="true" className="material-symbols-outlined" style={{fontVariationSettings: '\'FILL\' 1'}}>emergency</span>
+    <Icon name="emergency" filled />
                         Emergency SOS
                     </button>
     <div className="flex items-center gap-1">
     <NotificationsBell buttonClassName="relative p-2 text-on-surface-variant hover:bg-surface-container rounded-full transition-all" />
-    <Link to="/settings" aria-label="Settings" className="p-2 text-on-surface-variant hover:bg-surface-container rounded-full transition-all">
-    <span aria-hidden="true" className="material-symbols-outlined">settings</span>
+    <Link viewTransition to="/settings" aria-label="Settings" className="p-2 text-on-surface-variant hover:bg-surface-container rounded-full transition-all">
+    <Icon name="settings" />
     </Link>
     </div>
-    <Link
+    <Link viewTransition
       to="/profile"
       aria-label="My profile"
       className="w-8 h-8 rounded-full border border-border-subtle bg-primary/10 text-primary flex items-center justify-center font-label-md text-label-md flex-shrink-0"
@@ -234,61 +233,62 @@ export default function PatientDashboard() {
 
     <div className="flex-1 p-margin-mobile md:p-margin-desktop space-y-gutter max-w-container-max mx-auto w-full">
 
-    <section className="relative overflow-hidden rounded-xl bg-gradient-to-r from-primary to-primary-container text-on-primary p-8 md:p-12 shadow-md">
+    <section data-reveal className="relative overflow-hidden rounded-xl bg-primary text-on-primary p-8 md:p-12">
     <div className="relative z-10 max-w-2xl">
-    <span className="inline-block px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-xs font-bold uppercase tracking-wider mb-4">Urgent Action Required</span>
-    <h2 className="font-headline-xl text-headline-xl mb-4">Need Blood Urgently?</h2>
-    <p className="font-body-lg text-body-lg opacity-90 mb-8 max-w-lg">Our matching engine ranks verified compatible donors by distance and availability in real-time. No delays, just data-driven care.</p>
+    <h2 className="font-headline-xl text-headline-xl mb-4">Need blood urgently?</h2>
+    <p className="font-body-lg text-body-lg opacity-90 mb-8 max-w-lg">File a request and LifeLink ranks compatible donors who are available by how close they are, then alerts them for you. For a life-threatening emergency, also call local emergency services.</p>
     <div className="flex flex-wrap gap-4">
     <button
       onClick={() => setShowNew(true)}
-      className="bg-white text-primary px-8 py-3 rounded-xl font-headline-md shadow-lg hover:shadow-xl transition-all hover:-translate-y-1 active:translate-y-0">
+      className="lift bg-surface-container-lowest text-primary px-7 py-3 rounded-md font-semibold">
                                 New Blood Request
                             </button>
     <button
       onClick={() => setShowSos(true)}
-      className="border border-white/30 bg-white/10 backdrop-blur-md px-8 py-3 rounded-xl font-headline-md hover:bg-white/20 transition-all">
+      className="border border-white/40 px-7 py-3 rounded-md font-semibold hover:bg-white/10">
                                 Emergency SOS
                             </button>
     </div>
     </div>
 
-    <div className="absolute right-0 top-0 h-full w-1/3 opacity-20 pointer-events-none hidden lg:block">
-    <span aria-hidden="true" className="material-symbols-outlined text-[300px] absolute -right-20 -top-20" style={{fontVariationSettings: '\'wght\' 100'}}>bloodtype</span>
-    </div>
     </section>
 
-    <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
-    <div className="glass-panel p-6 rounded-xl card-hover flex items-start gap-4">
-    <div className="w-12 h-12 rounded-lg bg-secondary/10 text-secondary flex items-center justify-center">
-    <span aria-hidden="true" className="material-symbols-outlined" style={{fontVariationSettings: '\'FILL\' 1'}}>person_search</span>
-    </div>
-    <div>
-    <h3 className="font-headline-md text-lg">Find Donor</h3>
-    <p className="text-on-surface-variant text-sm mt-1">Search the verified nationwide registry.</p>
-    </div>
-    </div>
-    <div className="glass-panel p-6 rounded-xl card-hover flex items-start gap-4 border-l-4 border-l-error">
-    <div className="w-12 h-12 rounded-lg bg-error/10 text-error flex items-center justify-center">
-    <span aria-hidden="true" className="material-symbols-outlined" style={{fontVariationSettings: '\'FILL\' 1'}}>e911_emergency</span>
-    </div>
-    <div>
-    <h3 className="font-headline-md text-lg">Emergency SOS</h3>
-    <p className="text-on-surface-variant text-sm mt-1">Instant broadcast to nearest hospitals.</p>
-    </div>
-    </div>
-    <div className="glass-panel p-6 rounded-xl card-hover flex items-start gap-4">
-    <div className="w-12 h-12 rounded-lg bg-tertiary/10 text-tertiary flex items-center justify-center">
-    <span aria-hidden="true" className="material-symbols-outlined" style={{fontVariationSettings: '\'FILL\' 1'}}>local_hospital</span>
-    </div>
-    <div>
-    <h3 className="font-headline-md text-lg">Nearby Hospitals</h3>
-    <p className="text-on-surface-variant text-sm mt-1">Check current blood stock & ICU beds.</p>
-    </div>
-    </div>
+    {/* These three looked like links but were plain divs; now they go somewhere. */}
+    {/* Setup and the consent question sit below the emergency actions: a
+        patient who needs blood now should never have to scroll past them. */}
+    <GettingStarted />
+
+    <section data-reveal className="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <Link viewTransition to="/patient/find-donor" className="lift group rounded-lg border border-outline-variant bg-surface-container-lowest p-5 flex items-start gap-4">
+    <span className="w-10 h-10 shrink-0 rounded-md bg-secondary/10 text-secondary grid place-items-center">
+    <Icon name="person_search" className="text-[20px]" />
+    </span>
+    <span>
+    <span className="block font-semibold text-on-surface">Find donor</span>
+    <span className="block text-on-surface-variant text-sm mt-1">See compatible donors who share their location near you.</span>
+    </span>
+    </Link>
+    <button type="button" onClick={() => setShowSos(true)} className="lift group text-left rounded-lg border border-outline-variant border-l-[3px] border-l-error bg-surface-container-lowest p-5 flex items-start gap-4">
+    <span className="w-10 h-10 shrink-0 rounded-md bg-error/10 text-error grid place-items-center">
+    <Icon name="e911_emergency" className="text-[20px]" />
+    </span>
+    <span>
+    <span className="block font-semibold text-on-surface">Emergency SOS</span>
+    <span className="block text-on-surface-variant text-sm mt-1">Alert hospitals and donors near you at once.</span>
+    </span>
+    </button>
+    <Link viewTransition to="/patient/history" className="lift group rounded-lg border border-outline-variant bg-surface-container-lowest p-5 flex items-start gap-4">
+    <span className="w-10 h-10 shrink-0 rounded-md bg-tertiary/10 text-tertiary grid place-items-center">
+    <Icon name="history" className="text-[20px]" />
+    </span>
+    <span>
+    <span className="block font-semibold text-on-surface">Request history</span>
+    <span className="block text-on-surface-variant text-sm mt-1">Every request you have made and where it stands.</span>
+    </span>
+    </Link>
     </section>
 
-    <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+    <section data-reveal className="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
 
     <div className="lg:col-span-4 space-y-6">
     <div className="bg-surface p-6 rounded-xl shadow-soft border border-border-subtle">
@@ -304,14 +304,14 @@ export default function PatientDashboard() {
     </span>
     <span className="text-on-surface-variant font-label-md text-sm">active</span>
     </div>
-    <div className="mt-6 h-1 w-full bg-surface-container rounded-full overflow-hidden">
-    <div className="h-full bg-success w-3/4"></div>
-    </div>
+    <Link viewTransition to="/patient/history" className="mt-5 inline-flex items-center gap-1 text-sm text-secondary hover:underline">
+    View request history <Icon name="arrow_forward" className="text-[14px]" />
+    </Link>
     </div>
     <div className="bg-surface p-6 rounded-xl shadow-soft border border-border-subtle">
     <div className="flex items-center justify-between mb-4">
     <h4 className="font-label-md text-on-surface-variant uppercase tracking-widest text-xs">Donors Responded</h4>
-    <span aria-hidden="true" className="material-symbols-outlined text-tertiary">volunteer_activism</span>
+    <Icon name="volunteer_activism" className="text-tertiary" />
     </div>
     <div className="flex items-baseline gap-2">
     <span className="font-headline-xl text-5xl tabular-nums tracking-tighter">
@@ -332,28 +332,28 @@ export default function PatientDashboard() {
     <h3 className="font-headline-md text-xl">Decision Transparency Panel</h3>
     <p className="text-sm text-on-surface-variant">How LifeLink ranks donor matches</p>
     </div>
-    <Link to="/decision-transparency" className="bg-surface-container-high px-3 py-1 rounded-full text-xs font-mono font-bold hover:bg-surface-container-highest transition-colors">
+    <Link viewTransition to="/decision-transparency" className="bg-surface-container-high px-3 py-1 rounded-full text-xs font-mono font-bold hover:bg-surface-container-highest transition-colors">
       FULL METHODOLOGY →
     </Link>
     </div>
     <div className="p-8 flex-1 grid md:grid-cols-3 gap-8">
     <div className="space-y-4">
     <div className="flex items-center gap-2 text-primary">
-    <span aria-hidden="true" className="material-symbols-outlined">rule</span>
+    <Icon name="rule" />
     <h5 className="font-label-md">1. Compatible</h5>
     </div>
     <p className="text-sm text-on-surface-variant leading-relaxed">Only donors whose blood type is a valid match under standard donor/recipient compatibility rules are considered.</p>
     </div>
     <div className="space-y-4">
     <div className="flex items-center gap-2 text-secondary">
-    <span aria-hidden="true" className="material-symbols-outlined">distance</span>
+    <Icon name="distance" />
     <h5 className="font-label-md">2. Nearby</h5>
     </div>
     <p className="text-sm text-on-surface-variant leading-relaxed">Candidates are ranked by real distance — via the graph-based transport/pathway engine where available, falling back to straight-line distance otherwise.</p>
     </div>
     <div className="space-y-4">
     <div className="flex items-center gap-2 text-success">
-    <span aria-hidden="true" className="material-symbols-outlined">verified_user</span>
+    <Icon name="verified_user" />
     <h5 className="font-label-md">3. Available</h5>
     </div>
     <p className="text-sm text-on-surface-variant leading-relaxed">Only donors who have marked themselves available, and who are past the 56-day minimum interval since their last recorded donation, are queued.</p>
@@ -364,7 +364,7 @@ export default function PatientDashboard() {
     </section>
 
     {(pendingLinks.length > 0 || acceptedLinks.length > 0) && (
-    <section className="space-y-3">
+    <section data-reveal className="space-y-3">
     <h3 className="font-headline-md text-xl px-2">Family Access</h3>
     {linkActionError && (
       <p role="alert" className="text-error text-sm px-2">{linkActionError}</p>
@@ -483,7 +483,7 @@ export default function PatientDashboard() {
     )}
 
     {activeEmergencies.length > 0 && (
-    <section className="space-y-3">
+    <section data-reveal className="space-y-3">
     <h3 className="font-headline-md text-xl px-2">Active Emergency SOS</h3>
     <div className="bg-white rounded-xl shadow-soft border border-l-4 border-l-error border-border-subtle divide-y divide-border-subtle overflow-hidden">
     {activeEmergencies.map((e) => (
@@ -493,7 +493,7 @@ export default function PatientDashboard() {
         className="w-full flex items-center gap-4 px-6 py-4 text-left hover:bg-surface-container-lowest transition-colors"
       >
         <span className="w-10 h-10 rounded-full bg-error/10 text-error flex items-center justify-center flex-shrink-0">
-          <span aria-hidden="true" className="material-symbols-outlined text-[20px]" style={{fontVariationSettings: "'FILL' 1"}}>e911_emergency</span>
+          <Icon name="e911_emergency" className="text-[20px]" filled />
         </span>
         <div className="flex-1 min-w-0">
           <p className="font-label-md text-label-md">
@@ -508,7 +508,7 @@ export default function PatientDashboard() {
     </section>
     )}
 
-    <section className="space-y-4">
+    <section data-reveal className="space-y-4">
     <h3 className="font-headline-md text-xl px-2">Recent Requests Timeline</h3>
     <div className="bg-white rounded-xl shadow-soft border border-border-subtle overflow-hidden">
     <table className="w-full text-left border-collapse">
@@ -564,13 +564,13 @@ export default function PatientDashboard() {
     <div className="max-w-container-max mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
     <div className="flex items-center gap-4">
     <img alt="LifeLink Logo" className="w-8 h-8" src="/brand/lifelink-logo.svg"/>
-    <p className="font-body-sm text-body-sm text-secondary">© 2024 LifeLink Healthcare. Precision support for critical care.</p>
+    <p className="font-body-sm text-body-sm text-on-surface-variant">LifeLink · blood request coordination</p>
     </div>
     <div className="flex gap-6">
-    <Link className="text-on-surface-variant hover:text-primary transition-all text-sm" to="/research-mode">Research</Link>
-    <Link className="text-on-surface-variant hover:text-primary transition-all text-sm" to="/help">Support</Link>
-    <Link className="text-on-surface-variant hover:text-primary transition-all text-sm" to="/legal">Privacy</Link>
-    <Link className="text-on-surface-variant hover:text-primary transition-all text-sm" to="/legal">Terms</Link>
+    <Link viewTransition className="text-on-surface-variant hover:text-primary transition-all text-sm" to="/research-mode">Research</Link>
+    <Link viewTransition className="text-on-surface-variant hover:text-primary transition-all text-sm" to="/help">Support</Link>
+    <Link viewTransition className="text-on-surface-variant hover:text-primary transition-all text-sm" to="/privacy">Privacy</Link>
+    <Link viewTransition className="text-on-surface-variant hover:text-primary transition-all text-sm" to="/terms">Terms</Link>
     </div>
     </div>
     </footer>

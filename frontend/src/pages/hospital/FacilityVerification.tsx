@@ -17,6 +17,7 @@ import { Loader2, X } from "lucide-react";
 import HospitalSubNav from "./HospitalSubNav";
 import { toApiError } from "../../lib/api";
 import { getHospitalProfile, listMyVerifications, submitVerification } from "../../lib/domain";
+import { Icon } from "../../components/ui/Icon";
 
 // Mirrors the real server-side limits (settings.verification_max_file_bytes /
 // verification_allowed_content_type_list) — the server is what actually
@@ -144,7 +145,7 @@ export default function FacilityVerification() {
         <section className="bg-surface rounded-xl border border-border-subtle shadow-sm p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-lg bg-surface-container-high flex items-center justify-center text-on-surface-variant flex-shrink-0">
-              <span aria-hidden="true" className={`material-symbols-outlined text-[24px] ${banner.iconClass}`}>{banner.icon}</span>
+              <Icon name={banner.icon} className={`text-[24px] ${banner.iconClass}`} />
             </div>
             <div>
               <p className="font-title-md text-title-md text-on-surface font-bold">{banner.title}</p>
@@ -210,9 +211,7 @@ export default function FacilityVerification() {
                   >
                     {String(s.n).padStart(2, "0")}
                   </span>
-                  <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-on-surface-variant">
-                    {s.done ? "check_circle" : "hourglass_empty"}
-                  </span>
+                  <Icon name={s.done ? "check_circle" : "hourglass_empty"} className="text-[18px] text-on-surface-variant" />
                 </div>
                 <div className="font-title-md text-title-md text-on-surface font-semibold">{s.title}</div>
                 <p className="font-body-sm text-body-sm text-on-surface-variant">{s.body}</p>
@@ -233,7 +232,7 @@ export default function FacilityVerification() {
             htmlFor="facility-doc-input"
             className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-outline-variant rounded-xl p-8 text-center cursor-pointer hover:bg-surface-container-low transition-colors"
           >
-            <span aria-hidden="true" className="material-symbols-outlined text-[32px] text-on-surface-variant">upload_file</span>
+            <Icon name="upload_file" className="text-[32px] text-on-surface-variant" />
             <span className="font-label-md text-label-md text-on-surface">Click to choose files</span>
             <span className="font-body-sm text-body-sm text-on-surface-variant">or drag and drop</span>
           </label>
@@ -284,7 +283,7 @@ export default function FacilityVerification() {
             {submit.isPending ? (
               <Loader2 className="h-5 w-5 animate-spin" />
             ) : (
-              <span aria-hidden="true" className="material-symbols-outlined text-[20px]">upload</span>
+              <Icon name="upload" className="text-[20px]" />
             )}
             Submit for review
           </button>
@@ -292,14 +291,14 @@ export default function FacilityVerification() {
           {submit.isError && (
             // QA a11y fix: announced to screen readers (was a silent div).
             <div role="alert" className="p-4 rounded-lg bg-error-container text-on-error-container text-body-sm flex items-start gap-2">
-              <span className="material-symbols-outlined text-[18px] mt-0.5" aria-hidden="true">error</span>
+              <Icon name="error" className="text-[18px] mt-0.5" />
               <span>{toApiError(submit.error).detail}</span>
             </div>
           )}
 
           {submit.isSuccess && (
             <div className="p-4 rounded-lg bg-success/15 text-success text-body-sm flex items-start gap-2">
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px] mt-0.5">check_circle</span>
+              <Icon name="check_circle" className="text-[18px] mt-0.5" />
               <span>Your documents were submitted for review. We'll notify you once a decision is made.</span>
             </div>
           )}

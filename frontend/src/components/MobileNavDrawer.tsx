@@ -24,6 +24,7 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { X } from "lucide-react";
+import { Icon } from "./ui/Icon";
 
 export interface MobileNavItem {
   path: string;
@@ -110,7 +111,7 @@ export default function MobileNavDrawer({
                 </div>
               )}
               {section.items.map((n) => (
-                <Link
+                <Link viewTransition
                   key={n.path}
                   to={n.path}
                   onClick={onClose}
@@ -122,7 +123,7 @@ export default function MobileNavDrawer({
                   }`}
                 >
                   <span className="flex items-center gap-space-3 min-w-0">
-                    <span aria-hidden="true" className="material-symbols-outlined text-[20px] shrink-0">{n.icon}</span>
+                    <Icon name={n.icon} className="text-[20px] shrink-0" />
                     <span className="truncate">{n.label}</span>
                   </span>
                   {!!n.badge && (
@@ -136,6 +137,7 @@ export default function MobileNavDrawer({
           ))}
         </nav>
         {footer && <div className="p-space-4 border-t border-border-subtle shrink-0">{footer}</div>}
+        <div data-account-slot className="border-t border-border-subtle p-space-3 shrink-0" />
       </div>
     </div>
   );

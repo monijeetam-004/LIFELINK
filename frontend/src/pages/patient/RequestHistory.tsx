@@ -36,6 +36,7 @@ import {
   type BloodRequestStatus,
   OPEN_REQUEST_STATUSES,
 } from "../../lib/domain";
+import { Icon } from "../../components/ui/Icon";
 
 const NAV = [
   { path: "/patient", icon: "dashboard", label: "Dashboard" },
@@ -98,7 +99,7 @@ function RequestRow({ r, onTrack }: { r: BloodRequest; onTrack: (id: string) => 
       </td>
       <td className="py-space-4 px-space-4">
         <div className="inline-flex items-center gap-space-2 px-space-2.5 py-1 rounded bg-primary-fixed text-primary font-semibold font-label-md text-label-md">
-          <span aria-hidden="true" className="material-symbols-outlined text-[16px]">water_drop</span>
+          <Icon name="water_drop" className="text-[16px]" />
           <span>{BLOOD_LABEL[r.blood_type]}</span>
         </div>
         <div className="font-body-sm text-body-sm text-on-surface-variant mt-1">
@@ -131,7 +132,7 @@ function RequestRow({ r, onTrack }: { r: BloodRequest; onTrack: (id: string) => 
           onClick={() => onTrack(r.id)}
           className="h-8 px-space-3 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold hover:bg-primary transition-colors inline-flex items-center gap-1"
         >
-          <span aria-hidden="true" className="material-symbols-outlined text-[16px]">radar</span>
+          <Icon name="radar" className="text-[16px]" />
           <span>Track</span>
         </button>
       </td>
@@ -223,7 +224,7 @@ export default function RequestHistory() {
       <aside className="hidden lg:flex flex-col h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-border-subtle z-50 overflow-y-auto">
         <div className="flex items-center gap-3 px-space-6 py-space-6">
           <div className="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center">
-            <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-[22px]">ecg_heart</span>
+            <Icon name="ecg_heart" className="text-on-primary text-[22px]" />
           </div>
           <div className="flex flex-col">
             <span className="font-title-md text-title-md text-on-surface leading-none">LifeLink</span>
@@ -234,7 +235,7 @@ export default function RequestHistory() {
         </div>
         <nav className="flex flex-col gap-space-1 px-space-3">
           {NAV.map((n) => (
-            <Link
+            <Link viewTransition
               key={n.path}
               to={n.path}
               className={`flex items-center gap-space-3 px-space-3 py-space-2 rounded-lg transition-all font-body-md text-body-md ${
@@ -243,12 +244,13 @@ export default function RequestHistory() {
                   : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
               }`}
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[20px]">{n.icon}</span>
+              <Icon name={n.icon} className="text-[20px]" />
               <span>{n.label}</span>
             </Link>
           ))}
         </nav>
-      </aside>
+      <div data-account-slot className="mt-auto border-t border-outline-variant p-3" />
+</aside>
 
       <MobileNavDrawer
         open={mobileNavOpen}
@@ -264,7 +266,7 @@ export default function RequestHistory() {
           <div className="flex items-center gap-space-3 min-w-0">
             <button
               type="button"
-              onClick={() => setMobileNavOpen(true)}
+              onClick={() => setMobileNavOpen(true)} data-mobile-nav-trigger
               aria-label="Open navigation menu"
               className="lg:hidden p-2 -ml-2 rounded-full text-on-surface-variant hover:bg-surface-container-low shrink-0"
             >
@@ -274,8 +276,8 @@ export default function RequestHistory() {
           </div>
           <div className="flex items-center gap-space-3">
             <NotificationsBell buttonClassName="relative w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" />
-            <Link to="/profile" aria-label="Your profile" className="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
-              <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-[18px]">person</span>
+            <Link viewTransition to="/profile" aria-label="Your profile" className="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
+              <Icon name="person" className="text-on-primary text-[18px]" />
             </Link>
           </div>
         </header>
@@ -295,7 +297,7 @@ export default function RequestHistory() {
               <div className="flex items-center gap-space-3 overflow-x-auto pb-space-1">
                 <div className="flex items-center gap-space-3 bg-surface-container-lowest px-space-4 py-space-2 rounded-lg shadow-level-1">
                   <div className="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
-                    <span aria-hidden="true" className="material-symbols-outlined text-[20px]">bloodtype</span>
+                    <Icon name="bloodtype" className="text-[20px]" />
                   </div>
                   <div>
                     <div className="font-label-sm text-label-sm text-on-surface-variant">Active</div>
@@ -306,7 +308,7 @@ export default function RequestHistory() {
                 </div>
                 <div className="flex items-center gap-space-3 bg-surface-container-lowest px-space-4 py-space-2 rounded-lg shadow-level-1">
                   <div className="w-9 h-9 rounded-full bg-secondary-fixed flex items-center justify-center text-secondary">
-                    <span aria-hidden="true" className="material-symbols-outlined text-[20px]">verified</span>
+                    <Icon name="verified" className="text-[20px]" />
                   </div>
                   <div>
                     <div className="font-label-sm text-label-sm text-on-surface-variant">Fulfilled units</div>
@@ -317,7 +319,7 @@ export default function RequestHistory() {
                   onClick={() => setShowNew(true)}
                   className="h-14 px-space-5 rounded-full bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg font-semibold shadow-level-1 transition-all flex items-center gap-space-2 flex-shrink-0"
                 >
-                  <span aria-hidden="true" className="material-symbols-outlined text-[18px]">add_circle</span>
+                  <Icon name="add_circle" className="text-[18px]" />
                   <span>New Request</span>
                 </button>
               </div>
@@ -354,7 +356,7 @@ export default function RequestHistory() {
               {requests.data && visible.length === 0 && (
                 <div className="p-space-12 text-center flex flex-col items-center gap-space-4">
                   <div className="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant">
-                    <span aria-hidden="true" className="material-symbols-outlined text-[32px]">inbox</span>
+                    <Icon name="inbox" className="text-[32px]" />
                   </div>
                   <h3 className="font-headline-sm text-headline-sm text-on-surface">
                     No {activeTab.label.toLowerCase()} requests
@@ -428,7 +430,7 @@ export default function RequestHistory() {
               <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-space-4">
                 <div>
                   <div className="flex items-center gap-space-2 text-primary font-label-sm text-label-sm uppercase tracking-wider font-semibold">
-                    <span aria-hidden="true" className="material-symbols-outlined text-[18px]">local_hospital</span>
+                    <Icon name="local_hospital" className="text-[18px]" />
                     <span>Hospitals</span>
                   </div>
                   <h2 className="font-headline-md text-headline-md text-on-surface tracking-tight">
@@ -439,13 +441,13 @@ export default function RequestHistory() {
                   </p>
                 </div>
                 <span className="inline-flex items-center gap-1.5 font-label-sm text-label-sm bg-surface-container-high px-space-3 py-1 rounded-full text-on-surface-variant self-start">
-                  <span aria-hidden="true" className="material-symbols-outlined text-[14px]">info</span>
+                  <Icon name="info" className="text-[14px]" />
                   Bookmarking a preferred hospital isn't available yet — backend required
                 </span>
               </div>
 
               <div className="bg-surface-container-low p-space-4 rounded-xl flex items-start gap-space-3 text-body-sm font-body-sm text-on-surface-variant">
-                <span aria-hidden="true" className="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">policy</span>
+                <Icon name="policy" className="text-primary text-[20px] shrink-0 mt-0.5" />
                 <div className="leading-relaxed">
                   <strong className="font-semibold text-on-surface">Backend required:</strong> there is
                   no endpoint yet to save a preferred hospital — the list below is read-only,
@@ -483,7 +485,7 @@ export default function RequestHistory() {
                           title="Bookmarking hospitals isn't available yet — backend required"
                           className="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant flex-shrink-0 opacity-60"
                         >
-                          <span aria-hidden="true" className="material-symbols-outlined text-[18px]">bookmark_border</span>
+                          <Icon name="bookmark_border" className="text-[18px]" />
                         </span>
                       </div>
                       <p className="font-body-sm text-body-sm text-on-surface-variant">

@@ -27,6 +27,9 @@ _CREDENTIALS_EXC = HTTPException(
 )
 
 
+_PRIVILEGED_ROLES = frozenset({UserRole.HOSPITAL, UserRole.ADMIN})
+
+
 def _load_user_from_request(request: Request, db: Session, *, touch: bool = True) -> User | None:
     sid = request.cookies.get(settings.session_cookie_name)
     if not sid:
@@ -52,6 +55,18 @@ def _load_user_from_request(request: Request, db: Session, *, touch: bool = True
     if age_seconds > settings.session_absolute_ttl_seconds:
         session_service.delete_session(sid)
         return None
+    # Hospital staff and admins: tighter idle and absolute limits (security
+    # audit 2026-12). Sessions created before this change carry no
+    # `last_seen`; they fall back to `issued_at`.
+    if user.role in _PRIVILEGED_ROLES:
+        last_seen = datetime.fromisoformat(sess.get("last_seen") or sess["issued_at"])
+        idle_seconds = (utcnow() - last_seen).total_seconds()
+        if (
+            age_seconds > settings.session_privileged_absolute_seconds
+            or idle_seconds > settings.session_privileged_idle_seconds
+        ):
+            session_service.delete_session(sid)
+            return None
     # Idle/sliding timeout: a request this far into an active session extends
     # it, so an actively-used session is never logged out mid-use -- only
     # `session_ttl_seconds` of inactivity does that (see session_service).

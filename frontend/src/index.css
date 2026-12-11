@@ -25,24 +25,19 @@ html, body {
 
 /* Shared across the Stitch-exported screens — kept verbatim so every page
    that relied on these utility classes keeps behaving identically. */
-.material-symbols-outlined {
-  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+/* Icons are lucide SVGs rendered by components/ui/Icon.tsx at 1em, so the
+   text-size utilities on each call site still size them. */
+.ll-icon {
   display: inline-block;
-  line-height: 1;
-  /* Material Symbols is self-hosted (npm "material-symbols", imported in
-     main.tsx). While the woff2 is still loading the browser could render
-     the literal icon name ("help_outline", ...) as text; each glyph fills a
-     1em square, so clipping to exactly that has no visible effect once the
-     font loads but keeps a multi-word fallback from blowing out a header. */
-  width: 1em;
-  overflow: hidden;
-  white-space: nowrap;
+  flex-shrink: 0;
+  vertical-align: -0.125em;
 }
+.ll-icon-filled { fill: currentColor; fill-opacity: 0.16; }
 
 .glass-panel {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(226, 232, 240, 0.8);
+  /* redesign: frosted glass replaced by solid paper + hairline */
+  background: theme("colors.surface-container-lowest");
+  border: 1px solid theme("colors.outline-variant");
 }
 
 .shadow-soft {
@@ -87,7 +82,7 @@ html, body {
 
 html,
 body {
-  background: #f7f9fb;
+  background: theme("colors.background");
 }
 
 /* ---- Page-specific rules merged in from individual Stitch screens ---- */
@@ -121,9 +116,9 @@ body {
   content: "";
 }
 .glass-card {
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(226, 232, 240, 0.5);
+  /* redesign: frosted glass replaced by solid paper + hairline */
+  background: theme("colors.surface-container-lowest");
+  border: 1px solid theme("colors.outline-variant");
 }
 
 /* digital_donation_certificate */
@@ -307,7 +302,9 @@ body {
 
 /* lifelink_intelligent_blood_donor_selection (donor recommendation results) */
 .text-gradient-red {
-  background: linear-gradient(135deg, #b7131a 0%, #db322f 100%);
+  /* redesign: a solid ink accent reads as clinical; gradient text read as marketing */
+  background: none;
+  color: theme("colors.primary");
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -326,21 +323,22 @@ body {
 
 /* mathematical_decision_engine */
 .apple-gradient {
-  background: radial-gradient(100% 100% at 50% 0%, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 100%);
+  background: none;
 }
 .set-ring {
   transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .blur-card {
-  backdrop-filter: blur(12px);
-  background: rgba(255, 255, 255, 0.8);
+  /* redesign: frosted glass replaced by solid paper + hairline */
+  background: theme("colors.surface-container-lowest");
+  border: 1px solid theme("colors.outline-variant");
 }
 
 /* research_mode_educational_overlays */
 .glass-overlay {
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(115, 118, 136, 0.2);
+  /* redesign: frosted glass replaced by solid paper + hairline */
+  background: theme("colors.surface-container-lowest");
+  border: 1px solid theme("colors.outline-variant");
 }
 .research-grid {
   background-image: radial-gradient(circle, #c3c5d9 1px, transparent 1px);
@@ -380,11 +378,11 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #e2e8f0;
+  background: theme("colors.outline-variant");
   border-radius: 10px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #cbd5e1;
+  background: theme("colors.outline");
 }
 
 /* Phase 22: honor the OS-level "reduce motion" preference across every
@@ -417,7 +415,8 @@ body {
    output -- the same "restyle a widget's DOM through our own stylesheet"
    approach every embedded third-party map/widget requires, not a patch to
    Leaflet's source and not a redesign of anything app-authored. */
-.leaflet-control-attribution a {
+.leaflet-container .leaflet-control-attribution a {
+  /* extra specificity: Leaflet's own CSS now loads later (lazy map chunk) */
   text-decoration: underline;
 }
 
@@ -432,3 +431,282 @@ body {
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
+
+/* =====================================================================
+   December 2026 redesign: base typography + motion layer
+   ---------------------------------------------------------------------
+   One easing family (ease-out for entrances, in-out for state changes),
+   three durations. Everything below is switched off by the reduced-motion
+   rule above (and JS-driven effects check the same media query).
+   ===================================================================== */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 420ms;
+  color-scheme: light;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-on-surface font-sans antialiased;
+    font-feature-settings: "ss01", "cv11";
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3 {
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  ::selection { background: theme("colors.primary-fixed"); color: theme("colors.on-primary-fixed"); }
+  :focus-visible {
+    outline: 2px solid theme("colors.primary");
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  /* blood groups, IDs, codes and timestamps read as specimen data */
+  .tabular, time, [data-mono] { font-variant-numeric: tabular-nums; }
+}
+
+/* 1. Skeleton loaders -------------------------------------------------- */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: theme("colors.surface-container");
+  border-radius: 6px;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 254, 252, 0.7), transparent);
+  animation: skeleton-sweep 1.4s var(--ease-in-out) infinite;
+}
+@keyframes skeleton-sweep { to { transform: translateX(100%); } }
+
+/* 3. Scroll reveal (driven by lib/motion.ts useReveal) ------------------ */
+/* Movement only, never opacity: text keeps full contrast on every frame
+   (an axe scan caught a fading section at 4.26:1 mid-transition). */
+[data-reveal] {
+  transform: translateY(14px);
+  transition: transform var(--dur-slow) var(--ease-out);
+  transition-delay: calc(var(--reveal-i, 0) * 45ms);
+}
+[data-reveal].is-revealed { transform: none; }
+.no-js [data-reveal], .reveal-off [data-reveal] { transform: none; }
+/* entrance for auth cards and popovers: same rule, movement only */
+@keyframes rise-in { from { transform: translateY(10px); } }
+
+/* 7. Hover lift ----------------------------------------------------------- */
+.lift {
+  transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover {
+    transform: translateY(-2px);
+    box-shadow: theme("boxShadow.level-2");
+  }
+}
+.lift:active { transform: translateY(0) scale(0.995); transition-duration: var(--dur-fast); }
+.card-hover, .hover-lift, .verification-card-hover {
+  transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card-hover:hover, .hover-lift:hover, .verification-card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: theme("boxShadow.level-2");
+  }
+}
+
+/* button press feedback everywhere */
+button:not(:disabled), a[role="button"] { -webkit-tap-highlight-color: transparent; }
+button:not(:disabled):active { transform: scale(0.985); }
+button { transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); }
+
+/* 5. Animated accordions -------------------------------------------------- */
+.disclosure-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out);
+  opacity: 0;
+}
+.disclosure-panel[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
+.disclosure-panel > div { overflow: hidden; min-height: 0; }
+/* native <details> used across the Stitch pages get the same feel */
+details > summary { cursor: pointer; list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+@supports (interpolate-size: allow-keywords) {
+  :root { interpolate-size: allow-keywords; }
+  details::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition: block-size var(--dur-base) var(--ease-out), content-visibility var(--dur-base) allow-discrete;
+  }
+  details[open]::details-content { block-size: auto; }
+}
+
+/* 6. Stacked toasts (lib/toast.tsx) --------------------------------------- */
+.toast-stack { --gap: 8px; }
+.toast {
+  transition: transform var(--dur-slow) var(--ease-out), opacity var(--dur-base) var(--ease-out);
+  animation: toast-in var(--dur-slow) var(--ease-out) both;
+  transform-origin: bottom center;
+}
+.toast[data-leaving="true"] { animation: toast-out var(--dur-base) var(--ease-in-out) forwards; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(0.97); } }
+@keyframes toast-out { to { opacity: 0; transform: translateX(32px); } }
+.toast-progress { transform-origin: left; animation: toast-progress linear forwards; }
+.toast:hover .toast-progress, .toast-stack:hover .toast-progress { animation-play-state: paused; }
+@keyframes toast-progress { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* 8. Typing / working indicator ------------------------------------------- */
+.typing-dots { display: inline-flex; gap: 3px; align-items: center; }
+.typing-dots > span {
+  width: 5px; height: 5px; border-radius: 9999px; background: currentColor; opacity: 0.35;
+  animation: typing 1.1s var(--ease-in-out) infinite;
+}
+.typing-dots > span:nth-child(2) { animation-delay: 0.15s; }
+.typing-dots > span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes typing { 0%, 60%, 100% { opacity: 0.35; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
+
+/* 9. Scroll snap rows: on phones a card grid becomes a swipeable rail that
+   settles on a card edge; from md up the element's own grid classes apply. */
+@media (max-width: 767.98px) {
+  .snap-rail {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 20px;
+    overscroll-behavior-x: contain;
+    margin-inline: -20px;
+    padding: 2px 20px 8px;
+    scrollbar-width: none;
+  }
+  .snap-rail::-webkit-scrollbar { display: none; }
+  .snap-rail > * { scroll-snap-align: start; flex: 0 0 auto; }
+}
+
+/* 10. Directional page slides + 2. shared elements (View Transitions) ------ */
+/* Each page renders exactly one <main> (verified: none nest), so it can
+   carry the routed-content transition name; sidebars outside it stay put. */
+main { view-transition-name: page; }
+::view-transition-old(root), ::view-transition-new(root) {
+  animation-duration: var(--dur-base);
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-old(page) { animation: vt-out var(--dur-base) var(--ease-in-out) both; }
+::view-transition-new(page) { animation: vt-in var(--dur-slow) var(--ease-out) both; }
+html[data-nav-dir="back"]::view-transition-old(page) { animation-name: vt-out-back; }
+html[data-nav-dir="back"]::view-transition-new(page) { animation-name: vt-in-back; }
+@keyframes vt-out { to { opacity: 0; transform: translateX(-16px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateX(24px); } }
+@keyframes vt-out-back { to { opacity: 0; transform: translateX(16px); } }
+@keyframes vt-in-back { from { opacity: 0; transform: translateX(-24px); } }
+::view-transition-group(nav-indicator), ::view-transition-group(page-title), ::view-transition-group(blood-tag) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease-out);
+}
+
+/* 11. Layout animation helper (FLIP, lib/motion.ts useFlip) is JS-only. */
+
+/* 12. Error shake ---------------------------------------------------------- */
+.shake { animation: shake 360ms var(--ease-in-out); }
+@keyframes shake {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+
+/* 13. Drawn checkmark (components/ui/motion.tsx DrawnCheck) ---------------- */
+.drawn-check circle { stroke-dasharray: 64; stroke-dashoffset: 64; animation: draw 420ms var(--ease-out) forwards; }
+.drawn-check path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: draw 320ms var(--ease-out) 260ms forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* 14. Streaming text ------------------------------------------------------- */
+/* each word wipes in left to right; colour (and so contrast) never changes */
+.stream-word { display: inline-block; clip-path: inset(-2px 100% -2px 0); animation: stream-in 260ms var(--ease-out) forwards; }
+@keyframes stream-in { to { clip-path: inset(-2px -2px -2px 0); } }
+
+/* 15. 3D tilt (useTilt) ---------------------------------------------------- */
+.tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform var(--dur-slow) var(--ease-out);
+  transform-style: preserve-3d;
+}
+.tilt[data-tilting="true"] { transition-duration: 80ms; }
+@media print { .tilt { transform: none !important; } }
+.tilt-sheen {
+  pointer-events: none;
+  position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.35), transparent 45%);
+  opacity: var(--sheen, 0);
+  transition: opacity var(--dur-base) var(--ease-out);
+  mix-blend-mode: soft-light;
+}
+
+/* 16. Scroll progress ------------------------------------------------------ */
+.scroll-progress {
+  position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 60;
+  background: theme("colors.primary");
+  transform-origin: left; transform: scaleX(var(--progress, 0));
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress { animation: progress-grow linear both; animation-timeline: scroll(root); }
+  @keyframes progress-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+}
+
+/* 4. Morphing icons (menu <-> close, show <-> hide password) --------------- */
+.morph-menu { width: 20px; height: 14px; position: relative; display: inline-block; }
+.morph-menu > span {
+  position: absolute; left: 0; right: 0; height: 2px; border-radius: 2px; background: currentColor;
+  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-fast) var(--ease-out), top var(--dur-base) var(--ease-out);
+}
+.morph-menu > span:nth-child(1) { top: 0; }
+.morph-menu > span:nth-child(2) { top: 6px; }
+.morph-menu > span:nth-child(3) { top: 12px; }
+.morph-menu[data-open="true"] > span:nth-child(1) { top: 6px; transform: rotate(45deg); }
+.morph-menu[data-open="true"] > span:nth-child(2) { opacity: 0; transform: scaleX(0.2); }
+.morph-menu[data-open="true"] > span:nth-child(3) { top: 6px; transform: rotate(-45deg); }
+.morph-eye .slash { stroke-dasharray: 26; stroke-dashoffset: 26; transition: stroke-dashoffset var(--dur-base) var(--ease-out); }
+.morph-eye[data-hidden="true"] .slash { stroke-dashoffset: 0; }
+.morph-eye .pupil { transition: transform var(--dur-base) var(--ease-spring); transform-origin: 12px 12px; }
+.morph-eye[data-hidden="true"] .pupil { transform: scale(0.4); }
+
+/* blood-group specimen tag (used on dashboards, requests, the auth matrix) */
+.blood-tag {
+  font-family: theme("fontFamily.mono");
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 0 0.4em;
+  line-height: 1.6;
+}
+
+/* reduced motion: also neutralise transforms that the duration clamp leaves visible */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { transform: none !important; }
+  .lift:hover, .card-hover:hover, .hover-lift:hover { transform: none !important; }
+  .tilt { transform: none !important; }
+  .skeleton::after { display: none; }
+  .stream-word { clip-path: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* long-form legal text */
+.legal-prose ul { list-style: disc; padding-left: 1.25rem; }
+.legal-prose li { margin-top: 0.35rem; }
+.legal-prose li::marker { color: theme("colors.outline"); }
+.legal-prose strong { color: theme("colors.on-surface"); font-weight: 600; }
+.legal-prose a { color: theme("colors.secondary"); text-decoration: underline; text-underline-offset: 4px; }
+.legal-prose table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.legal-prose th, .legal-prose td { border-bottom: 1px solid theme("colors.outline-variant"); padding: 8px 10px 8px 0; text-align: left; vertical-align: top; }
+.legal-prose th { color: theme("colors.on-surface"); font-weight: 600; }

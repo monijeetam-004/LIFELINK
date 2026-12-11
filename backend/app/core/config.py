@@ -158,6 +158,12 @@ class Settings(BaseSettings):
     # genuinely active user is never forced to re-authenticate by this cap
     # in practice; it exists as a backstop, not a everyday UX limit.
     session_absolute_ttl_seconds: int = 60 * 60 * 24 * 90
+    # Security audit (2026-12): hospital staff and admins can read patient and
+    # donor records, often from shared ward workstations, so their sessions
+    # get much tighter limits than the 14-day / 90-day defaults above. Both
+    # are enforced on every request in app/api/deps.py.
+    session_privileged_idle_seconds: int = 60 * 60 * 12
+    session_privileged_absolute_seconds: int = 60 * 60 * 24 * 7
 
     # CORS / frontend. Comma-separated list of allowed browser origins.
     cors_origins: str = "http://localhost:5173"
@@ -204,11 +210,22 @@ class Settings(BaseSettings):
     rl_login_ip: tuple[int, int] = (10, 300)
     rl_login_account: tuple[int, int] = (5, 300)
     rl_register_ip: tuple[int, int] = (5, 3600)
+    # Public certificate verification (/certificates/verify/{code}). Codes are
+    # 128-bit random, so guessing is not the risk; the limit stops bulk scraping
+    # of donor names from leaked or enumerated links. Generous enough for a
+    # front desk checking certificates one after another.
+    rl_certificate_verify_ip: tuple[int, int] = (60, 600)
     rl_verify_resend_account: tuple[int, int] = (3, 3600)
     rl_forgot_ip: tuple[int, int] = (10, 3600)
     rl_forgot_account: tuple[int, int] = (3, 3600)
     rl_reset_account: tuple[int, int] = (10, 3600)
     rl_change_password_account: tuple[int, int] = (5, 3600)
+    # Launch checklist (Dec 2026)
+    rl_account_export: tuple[int, int] = (5, 3600)
+    rl_account_delete: tuple[int, int] = (5, 3600)
+    rl_feedback_account: tuple[int, int] = (10, 3600)
+    rl_telemetry_account: tuple[int, int] = (120, 600)
+    rl_client_error_ip: tuple[int, int] = (30, 600)
     rl_verification_submit_account: tuple[int, int] = (5, 3600)
     # Phase 13: caps repeated family-link requests -- also the mitigation for
     # a FAMILY account trying to enumerate registered patient emails via the

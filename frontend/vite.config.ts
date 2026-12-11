@@ -31,6 +31,19 @@ export default defineConfig(({ mode }) => {
       // as real files; other small assets inline as before.
       assetsInlineLimit: (filePath: string) =>
         /\.(woff2?|ttf|otf|eot)$/i.test(filePath) ? false : undefined,
+      // Performance (Dec 2026): libraries that change rarely get their own
+      // long-cacheable chunks, so an app-only deploy re-downloads only app code.
+      rollupOptions: {
+        output: {
+          manualChunks(id: string) {
+            if (!id.includes("node_modules")) return undefined;
+            if (/[\\/]node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|@remix-run)[\\/]/.test(id)) return "vendor-react";
+            if (id.includes("@tanstack")) return "vendor-query";
+            if (/leaflet/.test(id)) return "vendor-map";
+            return undefined;
+          },
+        },
+      },
     },
   };
 });

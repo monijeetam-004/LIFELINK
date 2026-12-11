@@ -12,6 +12,7 @@ import {
 import { resolveNotificationPath } from "../lib/notificationLinks";
 import { RealtimeIndicator, useLiveFallbackInterval } from "../lib/realtime";
 import { useInFlightIds } from "../lib/inflight";
+import { Icon } from "./ui/Icon";
 
 function timeAgo(iso: string): string {
   const s = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
@@ -117,7 +118,7 @@ export default function NotificationsBell({
             ? "Unread count unavailable"
             : `${count} unread`}
         </span>
-        <span aria-hidden="true" className="material-symbols-outlined">notifications</span>
+        <Icon name="notifications" />
         {/* Phase 18: a failed unread-count fetch must never render as a
             confident "0" -- that would look identical to "you're all caught
             up" when the truth is "unknown, the request failed" (exactly
@@ -189,7 +190,7 @@ export default function NotificationsBell({
               return (
                 <li
                   key={n.id}
-                  className={`px-4 py-3 flex gap-3 ${n.read_at ? "opacity-60" : ""}`}
+                  className={`px-4 py-3 flex gap-3 ${n.read_at ? "" : "bg-primary/[0.035]"}`}
                 >
                   <span
                     className={`mt-1.5 h-2 w-2 rounded-full flex-shrink-0 ${
@@ -198,7 +199,7 @@ export default function NotificationsBell({
                   />
                   <div className="min-w-0 flex-1">
                     {path ? (
-                      <Link
+                      <Link viewTransition
                         to={path}
                         onClick={() => setOpen(false)}
                         className="font-label-md text-label-md truncate block hover:underline text-secondary"

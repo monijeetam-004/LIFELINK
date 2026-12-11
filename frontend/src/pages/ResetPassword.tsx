@@ -125,10 +125,10 @@ export default function ResetPassword() {
         </button>
       </form>
       <div className="mt-4 flex gap-4 text-body-sm">
-        <Link to="/forgot-password" className="text-secondary hover:underline">
+        <Link viewTransition to="/forgot-password" className="text-secondary hover:underline">
           Request a new code
         </Link>
-        <Link to="/login" className="text-secondary hover:underline">
+        <Link viewTransition to="/login" className="text-secondary hover:underline">
           Back to sign in
         </Link>
       </div>

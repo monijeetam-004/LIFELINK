@@ -35,6 +35,7 @@ import {
 
 import { ADMIN_NAV, ACCOUNT_NAV } from "./adminNav";
 import MobileNavDrawer from "../../components/MobileNavDrawer";
+import { Icon } from "../../components/ui/Icon";
 
 function formatDate(iso: string): string {
   try {
@@ -111,7 +112,7 @@ function RevokeCertificateModal({
       {cert && (
         <div className="flex flex-col gap-4">
           <div className="flex items-start gap-3 rounded-lg bg-error/10 text-error p-3">
-            <span aria-hidden="true" className="material-symbols-outlined text-[20px] flex-shrink-0">warning</span>
+            <Icon name="warning" className="text-[20px] flex-shrink-0" />
             <p className="text-sm">
               This marks certificate <span className="font-mono">{cert.serial}</span>
               {cert.donor_name ? ` (issued to ${cert.donor_name})` : ""} as no longer valid.
@@ -199,11 +200,7 @@ export default function AdminAnalytics() {
       <aside className="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest z-40 flex flex-col justify-between shadow-level-1 hidden lg:flex">
         <div className="flex flex-col">
           <div className="h-16 px-space-6 flex items-center gap-space-3">
-            <div className="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center shadow-level-1">
-              <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-[22px]">
-                shield_with_heart
-              </span>
-            </div>
+            <img alt="" aria-hidden="true" className="w-8 h-8" src="/brand/lifelink-logo.svg" />
             <div className="flex flex-col">
               <span className="font-headline-sm text-headline-sm text-on-surface leading-none">
                 LifeLink
@@ -220,7 +217,7 @@ export default function AdminAnalytics() {
               </span>
             </div>
             {ADMIN_NAV.map((n) => (
-              <Link
+              <Link viewTransition
                 key={n.path}
                 to={n.path}
                 aria-current={location.pathname === n.path ? "page" : undefined}
@@ -230,7 +227,7 @@ export default function AdminAnalytics() {
                     : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
                 }`}
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">{n.icon}</span>
+                <Icon name={n.icon} className="text-[20px]" />
                 <span>{n.label}</span>
               </Link>
             ))}
@@ -240,12 +237,12 @@ export default function AdminAnalytics() {
               </span>
             </div>
             {ACCOUNT_NAV.map((n) => (
-              <Link
+              <Link viewTransition
                 key={n.path}
                 to={n.path}
                 className="flex items-center gap-space-3 px-space-3 py-space-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-label-lg text-label-lg"
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">{n.icon}</span>
+                <Icon name={n.icon} className="text-[20px]" />
                 <span>{n.label}</span>
               </Link>
             ))}
@@ -254,7 +251,7 @@ export default function AdminAnalytics() {
         <div className="p-space-4 space-y-space-2">
           <div className="flex items-center gap-space-3 p-space-3 rounded-lg bg-surface-container-low">
             <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0">
-              <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-[18px]">verified_user</span>
+              <Icon name="verified_user" className="text-on-primary text-[18px]" />
             </div>
             <div className="flex flex-col min-w-0 flex-1">
               <span className="font-label-md text-label-md text-on-surface font-semibold truncate">
@@ -273,11 +270,12 @@ export default function AdminAnalytics() {
             {logoutBusy ? (
               <Loader2 className="h-[18px] w-[18px] animate-spin" />
             ) : (
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">logout</span>
+              <Icon name="logout" className="text-[18px]" />
             )}
             <span className="font-label-md text-label-md">Log out</span>
           </button>
-        </div>
+        <span data-account-slot="own" aria-hidden="true" className="block h-0" />
+</div>
       </aside>
 
       <MobileNavDrawer
@@ -294,7 +292,7 @@ export default function AdminAnalytics() {
           <>
             <div className="flex items-center gap-space-3 p-space-3 rounded-lg bg-surface-container-low">
               <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0">
-                <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-[18px]">verified_user</span>
+                <Icon name="verified_user" className="text-on-primary text-[18px]" />
               </div>
               <div className="flex flex-col min-w-0 flex-1">
                 <span className="font-label-md text-label-md text-on-surface font-semibold truncate">
@@ -311,7 +309,7 @@ export default function AdminAnalytics() {
               disabled={logoutBusy}
               className="w-full flex items-center gap-space-3 px-space-3 py-space-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-error transition-all disabled:opacity-60"
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">logout</span>
+              <Icon name="logout" className="text-[18px]" />
               <span className="font-label-md text-label-md">Log out</span>
             </button></>
         }
@@ -323,7 +321,7 @@ export default function AdminAnalytics() {
           <div className="flex items-center gap-space-3 min-w-0">
             <button
               type="button"
-              onClick={() => setMobileNavOpen(true)}
+              onClick={() => setMobileNavOpen(true)} data-mobile-nav-trigger
               aria-label="Open navigation menu"
               className="lg:hidden p-2 -ml-2 rounded-full text-on-surface-variant hover:bg-surface-container-low shrink-0"
             >
@@ -348,7 +346,7 @@ export default function AdminAnalytics() {
                 </span>
               </div>
               <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0">
-                <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-[18px]">person</span>
+                <Icon name="person" className="text-on-primary text-[18px]" />
               </div>
             </div>
           </div>
@@ -369,7 +367,7 @@ export default function AdminAnalytics() {
             <div className="rounded-xl bg-surface-container-lowest shadow-level-1 p-space-6 flex flex-col gap-space-6">
               <div className="flex items-center gap-space-3">
                 <div className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary-container">
-                  <span aria-hidden="true" className="material-symbols-outlined text-[20px]">query_stats</span>
+                  <Icon name="query_stats" className="text-[20px]" />
                 </div>
                 <div>
                   <h2 className="font-title-lg text-title-lg text-on-surface">
@@ -464,7 +462,7 @@ export default function AdminAnalytics() {
             <div className="rounded-xl bg-surface-container-lowest shadow-level-1 p-space-6 flex flex-col gap-space-4">
               <div className="flex items-center gap-space-3">
                 <div className="w-8 h-8 rounded-lg bg-primary-fixed flex items-center justify-center text-primary">
-                  <span aria-hidden="true" className="material-symbols-outlined text-[20px]">workspace_premium</span>
+                  <Icon name="workspace_premium" className="text-[20px]" />
                 </div>
                 <div>
                   <h2 className="font-title-lg text-title-lg text-on-surface">
@@ -477,9 +475,7 @@ export default function AdminAnalytics() {
               </div>
 
               <div className="relative flex-1 w-full">
-                <span aria-hidden="true" className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">
-                  search
-                </span>
+                <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
                 <label htmlFor="cert-registry-search" className="sr-only">
                   Search certificate serial, donor, or hospital
                 </label>
@@ -576,7 +572,7 @@ export default function AdminAnalytics() {
               {/* Real, working sub-tool: public certificate verification by code */}
               <div className="rounded-xl bg-surface-container-low p-space-5 flex flex-col gap-space-3">
                 <div className="flex items-center gap-space-2">
-                  <span aria-hidden="true" className="material-symbols-outlined text-[18px] text-secondary">verified</span>
+                  <Icon name="verified" className="text-[18px] text-secondary" />
                   <span className="font-title-md text-title-md text-on-surface">
                     Verify a certificate by code
                   </span>
@@ -587,7 +583,7 @@ export default function AdminAnalytics() {
                 <p className="font-body-sm text-body-sm text-on-surface-variant">
                   Not a registry, but this is real and works today: paste a certificate's verify code
                   to confirm it's authentic — the same public check used at{" "}
-                  <Link to="/verify/EXAMPLE" className="text-secondary underline">
+                  <Link viewTransition to="/verify/EXAMPLE" className="text-secondary underline">
                     /verify/:code
                   </Link>
                   .
@@ -617,7 +613,7 @@ export default function AdminAnalytics() {
 
                 {verify.isError && (
                   <div className="flex items-start gap-space-2 text-error">
-                    <span aria-hidden="true" className="material-symbols-outlined text-[20px]">cancel</span>
+                    <Icon name="cancel" className="text-[20px]" />
                     <p className="font-body-sm text-body-sm">
                       {toApiError(verify.error).detail || "No certificate matches that code."}
                     </p>
@@ -628,18 +624,13 @@ export default function AdminAnalytics() {
                   <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-space-6 gap-y-space-2 bg-surface-container-lowest rounded-lg p-space-4">
                     {verify.data.valid ? (
                       <div className="flex items-center gap-space-2 sm:col-span-2 text-success">
-                        <span aria-hidden="true"
-                          className="material-symbols-outlined text-[18px]"
-                          style={{ fontVariationSettings: "'FILL' 1" }}
-                        >
-                          check_circle
-                        </span>
+                        <Icon name="check_circle" className="text-[18px]" filled />
                         <span className="font-label-md text-label-md font-bold">Authentic certificate</span>
                       </div>
                     ) : (
                       <div className="flex flex-col gap-1 sm:col-span-2 text-error">
                         <div className="flex items-center gap-space-2">
-                          <span aria-hidden="true" className="material-symbols-outlined text-[18px]">gpp_bad</span>
+                          <Icon name="gpp_bad" className="text-[18px]" />
                           <span className="font-label-md text-label-md font-bold">Certificate revoked</span>
                         </div>
                         <p className="font-body-sm text-body-sm">

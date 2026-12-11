@@ -14,6 +14,7 @@ export const ADMIN_NAV = [
   { path: "/admin/shipments", icon: "local_shipping", label: "Shipments" },
   { path: "/admin/audit-feed", icon: "history_edu", label: "Audit Feed" },
   { path: "/admin/analytics", icon: "insights", label: "Analytics" },
+  { path: "/admin/product-health", icon: "vital_signs", label: "Product health" },
 ];
 
 export const ACCOUNT_NAV = [

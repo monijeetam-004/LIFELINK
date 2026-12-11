@@ -18,6 +18,8 @@ import { Link, useParams } from "react-router-dom";
 
 import { toApiError } from "../lib/api";
 import { certificateDownloadUrl, listCertificates } from "../lib/domain";
+import { Icon } from "../components/ui/Icon";
+import { Tilt } from "../components/ui/motion";
 
 function formatDate(value: string | null | undefined): string {
   if (!value) return "—";
@@ -51,12 +53,12 @@ export default function DonationCertificate() {
       <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200 no-print">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <Link
+            <Link viewTransition
               to="/donor/milestones"
               className="inline-flex items-center justify-center w-9 h-9 rounded-full text-slate-600 hover:bg-slate-100"
               aria-label="Back to my donations"
             >
-              <span aria-hidden="true" className="material-symbols-outlined">arrow_back</span>
+              <Icon name="arrow_back" />
             </Link>
             <img alt="" className="h-8 w-8" src="/brand/lifelink-logo.svg" />
             <div className="min-w-0">
@@ -71,7 +73,7 @@ export default function DonationCertificate() {
               rel="noreferrer"
               className={`hidden sm:inline-flex items-center gap-2 h-10 px-4 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 ${disabled}`}
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[20px]">verified</span>
+              <Icon name="verified" className="text-[20px]" />
               Verify online
             </a>
             <a
@@ -79,7 +81,7 @@ export default function DonationCertificate() {
               aria-label="Download PDF"
               className={`inline-flex items-center gap-2 h-10 px-4 whitespace-nowrap rounded-lg bg-primary text-white text-sm font-semibold shadow-sm hover:opacity-90 ${disabled}`}
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[20px]">download</span>
+              <Icon name="download" className="text-[20px]" />
               <span className="sm:hidden">PDF</span>
               <span className="hidden sm:inline">Download PDF</span>
             </a>
@@ -105,9 +107,7 @@ export default function DonationCertificate() {
                   : "bg-emerald-100 text-emerald-800"
             }`}
           >
-            <span aria-hidden="true" className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-              {revoked ? "gpp_bad" : "check_circle"}
-            </span>
+            <Icon name={revoked ? "gpp_bad" : "check_circle"} className="text-[18px]" filled />
             <span className="sr-only">Document status: </span>
             <span>{cert ? (revoked ? "Revoked" : "Verified Digital Copy") : "No certificate"}</span>
           </div>
@@ -121,7 +121,7 @@ export default function DonationCertificate() {
             role="alert"
             className="max-w-[960px] mx-auto mb-5 rounded-xl border border-red-200 bg-red-50 text-red-800 px-4 py-3 text-sm flex items-start gap-2 no-print"
           >
-            <span aria-hidden="true" className="material-symbols-outlined text-[20px] flex-shrink-0">gpp_bad</span>
+            <Icon name="gpp_bad" className="text-[20px] flex-shrink-0" />
             <span>
               This certificate has been revoked
               {cert.revocation_reason ? `: ${cert.revocation_reason}` : "."}{" "}
@@ -153,7 +153,7 @@ export default function DonationCertificate() {
             <p className="text-xl font-semibold text-slate-900 mb-2">No certificate yet</p>
             <p className="text-slate-600 text-sm">
               Certificates are issued from a completed donation. Open your{" "}
-              <Link to="/donor" className="text-secondary hover:underline">Donor dashboard</Link>{" "}
+              <Link viewTransition to="/donor" className="text-secondary hover:underline">Donor dashboard</Link>{" "}
               and choose <span className="font-semibold">Get certificate</span> on a donation.
             </p>
           </div>
@@ -164,7 +164,7 @@ export default function DonationCertificate() {
             {certs.length > 1 && (
               <div className="max-w-[960px] mx-auto mb-5 flex flex-wrap gap-2 no-print">
                 {certs.map((c) => (
-                  <Link
+                  <Link viewTransition
                     key={c.id}
                     to={`/certificate/${c.id}`}
                     className={`text-xs font-semibold px-3 py-1.5 rounded-full border ${
@@ -182,6 +182,7 @@ export default function DonationCertificate() {
             {/* ---------------------------------------------------------- */}
             {/* The certificate                                            */}
             {/* ---------------------------------------------------------- */}
+            <Tilt className="max-w-[960px] mx-auto">
             <article
               aria-label="Donation certificate"
               className="cert-canvas relative max-w-[960px] mx-auto bg-white rounded-sm shadow-xl ring-1 ring-slate-200 md:min-h-[680px]"
@@ -248,9 +249,7 @@ export default function DonationCertificate() {
                   </div>
                   <div className="flex justify-center">
                     <div className="seal-emboss w-20 h-20 sm:w-24 sm:h-24 rounded-full border-4 border-white flex flex-col items-center justify-center text-white shadow-md">
-                      <span aria-hidden="true" className="material-symbols-outlined text-3xl" style={{ fontVariationSettings: "'FILL' 1" }}>
-                        workspace_premium
-                      </span>
+                      <Icon name="workspace_premium" className="text-3xl" filled />
                       <span className="text-[9px] sm:text-[10px] font-bold uppercase leading-tight">Life saver</span>
                     </div>
                   </div>
@@ -270,6 +269,7 @@ export default function DonationCertificate() {
                 </p>
               </div>
             </article>
+            </Tilt>
 
             <p className="max-w-[960px] mx-auto mt-4 text-center text-xs text-slate-600 no-print">
               Anyone can confirm this certificate with its verification link. The PDF download contains the same details.

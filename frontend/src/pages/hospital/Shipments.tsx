@@ -48,6 +48,7 @@ import {
   type ShipmentReconciliationStatus,
   type ShipmentStatus,
 } from "../../lib/domain";
+import { Icon } from "../../components/ui/Icon";
 
 type Direction = "outgoing" | "incoming" | "all";
 
@@ -161,7 +162,7 @@ function CreateShipmentForm({ onCreated }: { onCreated: (s: Shipment) => void })
         onClick={() => setOpen(true)}
         className="w-full h-11 rounded-lg bg-primary hover:opacity-90 text-on-primary font-label-md text-label-md flex items-center justify-center gap-2"
       >
-        <span aria-hidden="true" className="material-symbols-outlined text-[18px]">add_box</span>
+        <Icon name="add_box" className="text-[18px]" />
         New shipment
       </button>
     );
@@ -172,7 +173,7 @@ function CreateShipmentForm({ onCreated }: { onCreated: (s: Shipment) => void })
       <div className="flex items-center justify-between">
         <h2 className="font-title-lg text-title-lg text-on-surface">New shipment from your facility</h2>
         <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="text-on-surface-variant">
-          <span aria-hidden="true" className="material-symbols-outlined">close</span>
+          <Icon name="close" />
         </button>
       </div>
 
@@ -517,7 +518,7 @@ function ShipmentDetail({ shipmentId }: { shipmentId: string }) {
                     : "bg-secondary hover:bg-secondary-container text-on-secondary"
                 }`}
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">{a.icon}</span>
+                <Icon name={a.icon} className="text-[18px]" />
                 {a.label}
               </button>
             ))}

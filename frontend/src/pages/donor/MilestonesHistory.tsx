@@ -32,6 +32,7 @@ import {
   listDonations,
 } from "../../lib/domain";
 import DonationVerificationBadge, { canRequestCertificate } from "../../components/DonationVerificationBadge";
+import { Icon } from "../../components/ui/Icon";
 
 const MILESTONES = [
   { threshold: 1, label: "First Donation", description: "Completed your first recorded donation." },
@@ -70,7 +71,7 @@ export default function MilestonesHistory() {
       <DonorSectionHeader
         title="Milestones & History"
         subtitle="Your donation record, milestones, and certificates"
-        icon={<span aria-hidden="true" className="material-symbols-outlined">history_edu</span>}
+        icon={<Icon name="history_edu" />}
       />
 
       <main className="max-w-6xl mx-auto px-4 md:px-margin-desktop py-6 md:py-8 space-y-6 md:space-y-8">
@@ -133,7 +134,7 @@ export default function MilestonesHistory() {
                 <div
                   key={m.threshold}
                   className={`rounded-xl p-5 shadow-sm flex flex-col justify-between gap-3 ${
-                    earned ? "bg-surface border border-primary/30" : "bg-surface-container opacity-90"
+                    earned ? "bg-surface border border-primary/30" : "bg-surface-container border border-dashed border-outline-variant"
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -185,7 +186,7 @@ export default function MilestonesHistory() {
               onClick={() => setShowLogDonation(true)}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary font-label-md text-label-md hover:opacity-90 transition-opacity"
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">add</span>
+              <Icon name="add" className="text-[18px]" />
               Log a donation
             </button>
           </div>
@@ -240,11 +241,11 @@ export default function MilestonesHistory() {
                             </td>
                             <td className="py-3 px-4 text-right">
                               {cert ? (
-                                <Link
+                                <Link viewTransition
                                   to={`/certificate/${cert.id}`}
                                   className="inline-flex items-center gap-1.5 text-secondary hover:underline font-label-sm text-label-sm"
                                 >
-                                  <span aria-hidden="true" className="material-symbols-outlined text-[16px]">workspace_premium</span>
+                                  <Icon name="workspace_premium" className="text-[16px]" />
                                   View certificate
                                 </Link>
                               ) : !canRequestCertificate(d) ? (
@@ -257,7 +258,7 @@ export default function MilestonesHistory() {
                                   disabled={certMut.isPending}
                                   className="inline-flex items-center gap-1.5 text-on-surface-variant hover:text-primary font-label-sm text-label-sm disabled:opacity-50"
                                 >
-                                  <span aria-hidden="true" className="material-symbols-outlined text-[16px]">verified</span>
+                                  <Icon name="verified" className="text-[16px]" />
                                   Get certificate
                                 </button>
                               )}
@@ -291,11 +292,11 @@ export default function MilestonesHistory() {
                       {d.note && <p className="font-body-sm text-body-sm text-on-surface-variant">{d.note}</p>}
                       <div className="mt-3 pt-3 border-t border-border-subtle">
                         {cert ? (
-                          <Link
+                          <Link viewTransition
                             to={`/certificate/${cert.id}`}
                             className="inline-flex items-center gap-1.5 text-secondary hover:underline font-label-sm text-label-sm"
                           >
-                            <span aria-hidden="true" className="material-symbols-outlined text-[16px]">workspace_premium</span>
+                            <Icon name="workspace_premium" className="text-[16px]" />
                             View certificate
                           </Link>
                         ) : !canRequestCertificate(d) ? (
@@ -308,7 +309,7 @@ export default function MilestonesHistory() {
                             disabled={certMut.isPending}
                             className="inline-flex items-center gap-1.5 text-on-surface-variant hover:text-primary font-label-sm text-label-sm disabled:opacity-50"
                           >
-                            <span aria-hidden="true" className="material-symbols-outlined text-[16px]">verified</span>
+                            <Icon name="verified" className="text-[16px]" />
                             Get certificate
                           </button>
                         )}
@@ -348,7 +349,7 @@ export default function MilestonesHistory() {
                 <li key={c.id} className="bg-surface rounded-xl border border-border-subtle shadow-sm p-5 flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 text-primary min-w-0">
-                      <span aria-hidden="true" className="material-symbols-outlined text-[20px]">workspace_premium</span>
+                      <Icon name="workspace_premium" className="text-[20px]" />
                       <span className="font-data-mono text-data-mono text-on-surface truncate">{c.serial}</span>
                     </div>
                     <span
@@ -369,7 +370,7 @@ export default function MilestonesHistory() {
                     {c.hospital_name ? ` · ${c.hospital_name}` : ""}
                   </p>
                   <div className="flex items-center gap-3 mt-1">
-                    <Link
+                    <Link viewTransition
                       to={`/certificate/${c.id}`}
                       className="text-secondary hover:underline font-label-sm text-label-sm"
                     >

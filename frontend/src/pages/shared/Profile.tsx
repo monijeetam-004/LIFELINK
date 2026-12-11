@@ -29,13 +29,14 @@ import {
   updatePatientProfile,
   type BloodType,
 } from "../../lib/domain";
+import { Icon } from "../../components/ui/Icon";
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-30 h-16 bg-surface/90 backdrop-blur-md border-b border-border-subtle flex items-center justify-between px-margin-mobile md:px-margin-desktop">
         <div className="flex items-center gap-4">
-          <Link
+          <Link viewTransition
             to="/"
             aria-label="Back to dashboard"
             className="p-2 rounded-full hover:bg-surface-container-low text-on-surface-variant"
@@ -59,7 +60,7 @@ export default function Profile() {
     <Shell>
       <section className="bg-surface rounded-xl shadow-soft border border-border-subtle p-6 flex items-center gap-4">
         <div className="w-16 h-16 rounded-full bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
-          <span aria-hidden="true" className="material-symbols-outlined text-3xl">account_circle</span>
+          <Icon name="account_circle" className="text-3xl" />
         </div>
         <div className="min-w-0">
           <h2 className="font-headline-sm text-headline-sm text-on-surface truncate">{user.full_name}</h2>
@@ -122,7 +123,7 @@ function FamilyFields() {
           Family portal.
         </p>
       )}
-      <Link to="/family/patients" className="text-secondary text-sm font-label-md hover:underline">
+      <Link viewTransition to="/family/patients" className="text-secondary text-sm font-label-md hover:underline">
         Manage linked patients →
       </Link>
     </section>
@@ -254,7 +255,7 @@ function DonorFields() {
         <div><span className="text-on-surface-variant">Availability</span><p className="font-label-md">{p?.is_available ? "Available" : "Unavailable"}</p></div>
         <div><span className="text-on-surface-variant">Eligible to donate</span><p className="font-label-md">{p?.eligible ? "Yes" : `From ${p?.eligible_on ?? "—"}`}</p></div>
       </div>
-      <Link to="/donor" className="text-secondary text-sm font-label-md hover:underline inline-block pt-2">
+      <Link viewTransition to="/donor" className="text-secondary text-sm font-label-md hover:underline inline-block pt-2">
         Edit full donor profile in the Donor Dashboard →
       </Link>
     </section>

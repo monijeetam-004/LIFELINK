@@ -4,7 +4,7 @@
  * Same data as the header bell (GET /notifications, mark read/all), just a full list
  * with an all/unread filter instead of a dropdown.
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
@@ -16,6 +16,9 @@ import {
   markNotificationRead,
   type AppNotification,
 } from "../../lib/domain";
+import { Icon } from "../../components/ui/Icon";
+import { Skeleton } from "../../components/ui/motion";
+import { useFlip } from "../../lib/motion";
 
 // Phase 18: kept in sync with every `type=` value actually passed to
 // notification_service.notify()/notify_matching_donors() across the backend
@@ -95,13 +98,15 @@ export default function NotificationsCenter() {
   });
 
   const items = (list.data ?? []).filter((n) => (filter === "unread" ? !n.read_at : true));
+  const listRef = useRef<HTMLDivElement>(null);
+  useFlip(listRef, [items.map((n) => n.id).join(","), filter]);
   const unreadCount = (list.data ?? []).filter((n) => !n.read_at).length;
 
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-30 h-16 bg-surface/90 backdrop-blur-md border-b border-border-subtle flex items-center justify-between px-margin-mobile md:px-margin-desktop">
         <div className="flex items-center gap-4">
-          <Link
+          <Link viewTransition
             to="/"
             aria-label="Back to dashboard"
             className="p-2 rounded-full hover:bg-surface-container-low text-on-surface-variant"
@@ -139,7 +144,16 @@ export default function NotificationsCenter() {
             {actionError}
           </p>
         )}
-        {list.isLoading && <p className="text-center text-on-surface-variant py-8">Loading…</p>}
+        {list.isLoading && (
+          <div className="rounded-lg border border-outline-variant bg-surface-container-lowest divide-y divide-outline-variant" role="status" aria-label="Loading notifications">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="flex items-start gap-4 px-5 py-4">
+                <Skeleton className="h-9 w-9 rounded-full" />
+                <Skeleton className="flex-1" lines={2} />
+              </div>
+            ))}
+          </div>
+        )}
         {list.isError && (
           <div role="alert" className="text-center py-8">
             <p className="text-error mb-2">Couldn't load notifications.</p>
@@ -158,11 +172,13 @@ export default function NotificationsCenter() {
           </p>
         )}
 
-        <div className="bg-surface rounded-xl shadow-soft border border-border-subtle divide-y divide-border-subtle overflow-hidden">
+        {/* FLIP: when the filter or a "mark read" changes the list, rows that
+            stay glide to their new place instead of jumping. */}
+        <div ref={listRef} className="bg-surface-container-lowest rounded-lg border border-outline-variant divide-y divide-outline-variant overflow-hidden">
           {items.map((n: AppNotification) => (
-            <div key={n.id} className={`flex items-start gap-4 px-5 py-4 ${n.read_at ? "opacity-60" : ""}`}>
+            <div key={n.id} data-flip-key={n.id} className={`flex items-start gap-4 px-5 py-4 transition-colors duration-base ${n.read_at ? "" : "bg-primary/[0.035]"}`}>
               <span className="w-9 h-9 rounded-full bg-surface-container text-on-surface flex items-center justify-center flex-shrink-0">
-                <span aria-hidden="true" className="material-symbols-outlined text-[18px]">{TYPE_ICON[n.type] ?? "notifications"}</span>
+                <Icon name={TYPE_ICON[n.type] ?? "notifications"} className="text-[18px]" />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">

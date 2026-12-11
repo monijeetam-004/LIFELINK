@@ -20,7 +20,7 @@ import { Menu } from "lucide-react";
 
 import { useQuery } from "@tanstack/react-query";
 
-import DonorMap from "../../components/DonorMap";
+import DonorMap from "../../components/LazyDonorMap";
 import NotificationsBell from "../../components/NotificationsBell";
 import BloodRequestModal from "../../components/BloodRequestModal";
 import SosModal from "../../components/SosModal";
@@ -35,6 +35,8 @@ import {
   type BloodType,
 } from "../../lib/domain";
 import { useLiveFallbackInterval } from "../../lib/realtime";
+import { Icon } from "../../components/ui/Icon";
+import { TypingDots } from "../../components/ui/motion";
 
 const NAV = [
   { path: "/patient", icon: "dashboard", label: "Dashboard" },
@@ -93,7 +95,7 @@ export default function FindDonor() {
       <aside className="hidden lg:flex flex-col h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-border-subtle z-50 overflow-y-auto">
         <div className="flex items-center gap-3 px-space-6 py-space-6">
           <div className="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center">
-            <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-[22px]">ecg_heart</span>
+            <Icon name="ecg_heart" className="text-on-primary text-[22px]" />
           </div>
           <div className="flex flex-col">
             <span className="font-title-md text-title-md text-on-surface leading-none">LifeLink</span>
@@ -104,7 +106,7 @@ export default function FindDonor() {
         </div>
         <nav className="flex flex-col gap-space-1 px-space-3">
           {NAV.map((n) => (
-            <Link
+            <Link viewTransition
               key={n.path}
               to={n.path}
               className={`flex items-center gap-space-3 px-space-3 py-space-2 rounded-lg transition-all font-body-md text-body-md ${
@@ -113,12 +115,13 @@ export default function FindDonor() {
                   : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
               }`}
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[20px]">{n.icon}</span>
+              <Icon name={n.icon} className="text-[20px]" />
               <span>{n.label}</span>
             </Link>
           ))}
         </nav>
-      </aside>
+      <div data-account-slot className="mt-auto border-t border-outline-variant p-3" />
+</aside>
 
       <MobileNavDrawer
         open={mobileNavOpen}
@@ -134,7 +137,7 @@ export default function FindDonor() {
           <div className="flex items-center gap-space-3 min-w-0">
             <button
               type="button"
-              onClick={() => setMobileNavOpen(true)}
+              onClick={() => setMobileNavOpen(true)} data-mobile-nav-trigger
               aria-label="Open navigation menu"
               className="lg:hidden p-2 -ml-2 rounded-full text-on-surface-variant hover:bg-surface-container-low shrink-0"
             >
@@ -147,19 +150,19 @@ export default function FindDonor() {
               onClick={() => setShowNew(true)}
               className="hidden sm:inline-flex items-center gap-space-2 h-10 px-space-4 rounded-full bg-surface-container-low hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg font-semibold transition-colors"
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">add</span>
+              <Icon name="add" className="text-[18px]" />
               <span>New Request</span>
             </button>
             <button
               onClick={() => setShowSos(true)}
               className="inline-flex items-center gap-space-2 h-10 px-space-5 rounded-full bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg font-semibold shadow-level-1 transition-all"
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">e911_emergency</span>
+              <Icon name="e911_emergency" className="text-[18px]" />
               <span className="hidden sm:inline">Emergency SOS</span>
             </button>
             <NotificationsBell buttonClassName="relative w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" />
-            <Link to="/profile" aria-label="Your profile" className="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
-              <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-[18px]">person</span>
+            <Link viewTransition to="/profile" aria-label="Your profile" className="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
+              <Icon name="person" className="text-on-primary text-[18px]" />
             </Link>
           </div>
         </header>
@@ -225,9 +228,7 @@ export default function FindDonor() {
                     ? `Who can donate to ${BLOOD_LABEL[bloodType]}?`
                     : "Blood type compatibility reference"}
                 </span>
-                <span aria-hidden="true" className="material-symbols-outlined text-on-surface-variant transition-transform group-open:rotate-180">
-                  expand_more
-                </span>
+                <Icon name="expand_more" className="text-on-surface-variant transition-transform group-open:rotate-180" />
               </summary>
               <div className="mt-space-4">
                 <BloodCompatibilityChart recipientType={bloodType || undefined} />
@@ -246,7 +247,7 @@ export default function FindDonor() {
                     Available donors by blood group
                   </h3>
                   {map.isLoading && (
-                    <p className="text-sm text-on-surface-variant">Loading live donor pins…</p>
+                    <p className="text-sm text-on-surface-variant"><TypingDots label="Loading live donor pins…" /></p>
                   )}
                   {map.isError && <p className="text-sm text-error">Couldn't load donor availability.</p>}
                   {map.data && (map.data.donors.length === 0 ? (
@@ -272,7 +273,7 @@ export default function FindDonor() {
               <div className="xl:col-span-4 flex flex-col gap-space-6">
                 <div className="bg-primary-container/10 rounded-xl p-space-5 shadow-level-1 flex flex-col gap-space-3">
                   <div className="flex items-center gap-space-2 text-primary">
-                    <span aria-hidden="true" className="material-symbols-outlined text-[24px]">crisis_alert</span>
+                    <Icon name="crisis_alert" className="text-[24px]" />
                     <span className="font-title-md text-title-md font-semibold">Need blood right now?</span>
                   </div>
                   <p className="font-body-sm text-body-sm text-on-surface-variant">
@@ -283,14 +284,14 @@ export default function FindDonor() {
                     onClick={() => setShowSos(true)}
                     className="w-full h-11 bg-primary text-on-primary hover:bg-primary-container rounded-full font-label-lg text-label-lg font-semibold flex items-center justify-center gap-2 shadow-level-1 transition-all"
                   >
-                    <span aria-hidden="true" className="material-symbols-outlined text-[18px]">broadcast_on_personal</span>
+                    <Icon name="broadcast_on_personal" className="text-[18px]" />
                     <span>Broadcast Emergency SOS</span>
                   </button>
                 </div>
 
                 <div className="bg-surface-container-lowest rounded-xl p-space-5 shadow-level-1 flex flex-col gap-space-3">
                   <div className="flex items-center gap-space-2 text-on-surface">
-                    <span aria-hidden="true" className="material-symbols-outlined text-[24px] text-secondary">post_add</span>
+                    <Icon name="post_add" className="text-[24px] text-secondary" />
                     <span className="font-title-md text-title-md font-semibold">Start a blood request</span>
                   </div>
                   <p className="font-body-sm text-body-sm text-on-surface-variant">
@@ -339,7 +340,7 @@ export default function FindDonor() {
                       ))}
                     </ul>
                   )}
-                  <Link to="/patient/history" className="text-secondary font-label-sm text-label-sm hover:underline self-start">
+                  <Link viewTransition to="/patient/history" className="text-secondary font-label-sm text-label-sm hover:underline self-start">
                     View full request history →
                   </Link>
                 </div>

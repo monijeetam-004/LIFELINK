@@ -12,6 +12,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 
 import NotificationsBell from "./NotificationsBell";
+import { Icon } from "./ui/Icon";
 
 export default function DonorSectionHeader({
   title,
@@ -26,7 +27,7 @@ export default function DonorSectionHeader({
     <header className="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-border-subtle">
       <div className="max-w-6xl mx-auto px-4 md:px-margin-desktop h-16 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <Link
+          <Link viewTransition
             to="/donor"
             className="p-2 rounded-full hover:bg-surface-container-low text-on-surface-variant flex-shrink-0"
             aria-label="Back to donor dashboard"
@@ -46,20 +47,20 @@ export default function DonorSectionHeader({
           </div>
         </div>
         <div className="flex items-center gap-1 flex-shrink-0">
-          <Link
+          <Link viewTransition
             to="/help"
             className="p-2 rounded-full hover:bg-surface-container-low text-on-surface-variant transition-colors"
             aria-label="Help"
           >
-            <span aria-hidden="true" className="material-symbols-outlined text-[20px]">help_outline</span>
+            <Icon name="help_outline" className="text-[20px]" />
           </Link>
           <NotificationsBell buttonClassName="relative p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors" />
-          <Link
+          <Link viewTransition
             to="/profile"
             className="p-2 rounded-full hover:bg-surface-container-low text-on-surface-variant transition-colors"
             aria-label="Profile"
           >
-            <span aria-hidden="true" className="material-symbols-outlined text-[20px]">account_circle</span>
+            <Icon name="account_circle" className="text-[20px]" />
           </Link>
         </div>
       </div>

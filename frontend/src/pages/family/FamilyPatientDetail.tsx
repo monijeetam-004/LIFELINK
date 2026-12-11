@@ -28,6 +28,7 @@ import {
   type BloodRequestStatus,
   type EmergencyStatus,
 } from "../../lib/domain";
+import { Icon } from "../../components/ui/Icon";
 
 const REQUEST_STATUS_STYLE: Record<BloodRequestStatus, string> = {
   PENDING: "bg-warning/15 text-warning",
@@ -65,7 +66,7 @@ export default function FamilyPatientDetail() {
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-30 h-16 bg-surface/90 backdrop-blur-md border-b border-border-subtle flex items-center justify-between px-margin-mobile md:px-margin-desktop">
         <div className="flex items-center gap-4 min-w-0">
-          <Link
+          <Link viewTransition
             to="/family"
             aria-label="Back to dashboard"
             className="p-2 rounded-full hover:bg-surface-container-low text-on-surface-variant flex-shrink-0"
@@ -113,7 +114,7 @@ export default function FamilyPatientDetail() {
         {links.data && !link && (
           <div className="rounded-xl bg-surface border border-border-subtle p-8 text-center text-on-surface-variant">
             You don't have an accepted family link with this patient.{" "}
-            <Link to="/family/patients" className="text-secondary hover:underline">
+            <Link viewTransition to="/family/patients" className="text-secondary hover:underline">
               Manage linked patients
             </Link>
           </div>
@@ -133,7 +134,7 @@ export default function FamilyPatientDetail() {
                 className="flex items-center gap-4 rounded-xl bg-surface border border-border-subtle p-6 hover:shadow-soft transition-all text-left"
               >
                 <span className="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
-                  <span aria-hidden="true" className="material-symbols-outlined">add_circle</span>
+                  <Icon name="add_circle" />
                 </span>
                 <div>
                   <h3 className="font-headline-sm text-headline-sm text-on-surface">New blood request</h3>
@@ -145,7 +146,7 @@ export default function FamilyPatientDetail() {
                 className="flex items-center gap-4 rounded-xl bg-error/5 border border-error/20 p-6 hover:shadow-soft transition-all text-left"
               >
                 <span className="w-12 h-12 rounded-lg bg-error/10 text-error flex items-center justify-center flex-shrink-0">
-                  <span aria-hidden="true" className="material-symbols-outlined">emergency</span>
+                  <Icon name="emergency" />
                 </span>
                 <div>
                   <h3 className="font-headline-sm text-headline-sm text-error">Emergency SOS</h3>

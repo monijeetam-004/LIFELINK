@@ -27,7 +27,7 @@ export default function LivePageShell({
     <div className="min-h-screen bg-surface">
       <header className="border-b border-border-subtle bg-surface-container-lowest">
         <div className="max-w-container-max mx-auto px-4 sm:px-6 lg:px-10 py-4 flex items-center justify-between gap-4">
-          <Link to="/" className="flex items-center gap-2 min-w-0">
+          <Link viewTransition to="/" className="flex items-center gap-2 min-w-0">
             <img alt="" aria-hidden="true" className="h-8 w-8" src="/brand/lifelink-logo.svg" />
             <span className="font-headline-sm text-headline-sm text-primary font-bold">LifeLink</span>
           </Link>
@@ -36,7 +36,7 @@ export default function LivePageShell({
               Signed in as {user.full_name} ({user.role.toLowerCase()})
             </span>
           ) : (
-            <Link to="/login" className="text-primary font-label-md underline">Sign in</Link>
+            <Link viewTransition to="/login" className="text-primary font-label-md underline">Sign in</Link>
           )}
         </div>
       </header>
@@ -68,7 +68,7 @@ export default function LivePageShell({
               This page calls the live engine, which is available to these roles:{" "}
               {roles.map((r) => r.toLowerCase()).join(", ")}.
             </p>
-            <Link
+            <Link viewTransition
               to="/login"
               className="inline-block mt-4 bg-primary text-on-primary px-4 py-2 rounded-lg font-label-md"
             >

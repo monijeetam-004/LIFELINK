@@ -29,6 +29,8 @@ class AdminUserOut(BaseModel):
     is_email_verified: bool
     suspended_reason: str | None
     created_at: datetime
+    is_beta_tester: bool = False
+    deleted_at: datetime | None = None
 
 
 class AdminUserListOut(BaseModel):

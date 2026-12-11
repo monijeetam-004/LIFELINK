@@ -19,6 +19,7 @@ import {
   type EmergencyPathway,
   type EmergencyStatus,
 } from "../lib/domain";
+import { Icon } from "./ui/Icon";
 
 const PATHWAY_SOURCE_LABEL: Record<string, string> = {
   GRAPH: "graph engine",
@@ -177,7 +178,7 @@ export default function EmergencyTrackDrawer({
               role="alert"
               className="flex items-center gap-2 rounded-lg bg-error/10 text-error px-3 py-2 text-sm font-semibold"
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">schedule</span>
+              <Icon name="schedule" className="text-[18px]" />
               Past deadline — action needed
             </div>
           )}
@@ -208,7 +209,7 @@ export default function EmergencyTrackDrawer({
 
           {em.filed_by_family && (
             <p className="flex items-center gap-1.5 text-xs font-semibold text-secondary bg-secondary/10 rounded-full px-3 py-1 w-fit">
-              <span aria-hidden="true" className="material-symbols-outlined text-[14px]">group</span>
+              <Icon name="group" className="text-[14px]" />
               Requested by family member{em.created_by_name ? ` · ${em.created_by_name}` : ""}
             </p>
           )}

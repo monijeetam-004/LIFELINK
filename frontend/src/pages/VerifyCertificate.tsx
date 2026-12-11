@@ -7,6 +7,7 @@ import { useParams } from "react-router-dom";
 
 import { toApiError } from "../lib/api";
 import { verifyCertificate } from "../lib/domain";
+import { Icon } from "../components/ui/Icon";
 
 export default function VerifyCertificate() {
   const { code = "" } = useParams();
@@ -22,13 +23,16 @@ export default function VerifyCertificate() {
   // where the code may well be genuine. Only a confirmed 404 gets that
   // copy; anything else gets an honest "couldn't check" message with retry.
   const apiError = q.error ? toApiError(q.error) : null;
-  const genuinelyNotFound = apiError?.status === 404;
+  // A 422 means the code is malformed (too short/long or not URL-safe), so
+  // no certificate can have it: same answer as "not found" (security audit
+  // 2026-12 added that validation server-side).
+  const genuinelyNotFound = apiError?.status === 404 || apiError?.status === 422;
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-4 py-16">
       <div className="w-full max-w-md bg-surface-container-lowest border border-outline-variant shadow-2xl rounded-xl overflow-hidden">
         <div className="bg-secondary text-on-secondary px-6 py-5 flex items-center gap-3">
-          <span aria-hidden="true" className="material-symbols-outlined text-3xl">verified</span>
+          <Icon name="verified" className="text-3xl" />
           <div>
             <p className="font-display-lg text-lg font-black tracking-tight">LifeLink</p>
             <p className="font-label-caps text-label-caps opacity-90">Certificate Verification</p>
@@ -40,7 +44,7 @@ export default function VerifyCertificate() {
 
           {q.isError && genuinelyNotFound && (
             <div className="flex flex-col items-center text-center gap-2 py-6" role="alert">
-              <span aria-hidden="true" className="material-symbols-outlined text-5xl text-error">cancel</span>
+              <Icon name="cancel" className="text-5xl text-error" />
               <p className="font-headline-md text-headline-md text-error">Not verified</p>
               <p className="text-sm text-on-surface-variant">
                 No certificate matches this code. Double-check it was copied correctly.
@@ -49,7 +53,7 @@ export default function VerifyCertificate() {
           )}
           {q.isError && !genuinelyNotFound && (
             <div className="flex flex-col items-center text-center gap-2 py-6" role="alert">
-              <span aria-hidden="true" className="material-symbols-outlined text-5xl text-on-surface-variant">wifi_off</span>
+              <Icon name="wifi_off" className="text-5xl text-on-surface-variant" />
               <p className="font-headline-md text-headline-md text-on-surface">Couldn't check this certificate</p>
               <p className="text-sm text-on-surface-variant">{apiError?.detail}</p>
               <button
@@ -64,9 +68,7 @@ export default function VerifyCertificate() {
 
           {q.data && q.data.valid && (
             <div className="flex items-center gap-2 text-success" role="status">
-              <span aria-hidden="true" className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>
-                check_circle
-              </span>
+              <Icon name="check_circle" filled />
               <span className="font-bold">Authentic certificate</span>
             </div>
           )}
@@ -82,7 +84,7 @@ export default function VerifyCertificate() {
               role="alert"
               className="flex flex-col items-center text-center gap-2 py-2 mb-4 rounded-lg bg-error/10 px-4"
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-4xl text-error">gpp_bad</span>
+              <Icon name="gpp_bad" className="text-4xl text-error" />
               <p className="font-headline-sm text-headline-sm text-error">Certificate revoked</p>
               <p className="text-sm text-on-surface-variant">
                 The certificate has been revoked

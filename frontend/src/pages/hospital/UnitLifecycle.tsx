@@ -11,6 +11,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import HospitalSubNav from "./HospitalSubNav";
+import { ErrorState, LoadingState } from "../../components/ui/states";
 import { toApiError } from "../../lib/api";
 import {
   COMPONENTS,
@@ -70,7 +71,7 @@ export default function UnitLifecycle() {
           </label>
         </div>
         {err && <p role="alert" className="text-error">{err}</p>}
-        {q.isError && <p role="alert" className="text-error">{toApiError(q.error).detail}</p>}
+        {q.isError && <ErrorState error={q.error} onRetry={() => void q.refetch()} title="Units didn't load" />}
         <div tabIndex={0} role="region" aria-label="Blood units (scrollable)" className="overflow-x-auto rounded-xl border border-border-subtle focus:outline-none focus:ring-2 focus:ring-primary/40">
           <table className="min-w-full text-body-sm">
             <caption className="sr-only">Blood units at this facility</caption>
@@ -115,8 +116,15 @@ export default function UnitLifecycle() {
                   </tr>
                 );
               })}
+              {q.isLoading && (
+                <tr><td colSpan={7} className="px-3 py-2"><LoadingState label="Loading blood units…" rows={2} /></td></tr>
+              )}
               {q.isSuccess && q.data.length === 0 && (
-                <tr><td colSpan={7} className="px-3 py-4 text-on-surface-variant">No units match.</td></tr>
+                <tr><td colSpan={7} className="px-3 py-4 text-on-surface-variant">
+                  {state || component
+                    ? "No units match these filters. Clear a filter to see more."
+                    : "No blood units recorded yet. Units appear here once stock is added in the Inventory console."}
+                </td></tr>
               )}
             </tbody>
           </table>

@@ -20,7 +20,7 @@ export default function ServerError() {
           >
             Try again
           </button>
-          <Link
+          <Link viewTransition
             to="/"
             className="border border-border-subtle text-on-surface font-label-md text-label-md px-6 py-3 rounded-lg hover:bg-surface-container-low transition-colors"
           >

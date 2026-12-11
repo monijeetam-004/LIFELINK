@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_db, get_optional_user, require_roles, verify_origin
+from app.core.config import settings
+from app.core.ratelimit import enforce_rate_limit
 from app.core.storage import StorageObjectNotFoundError
 from app.models.certificate import Certificate
 from app.models.donation import Donation
@@ -118,8 +120,18 @@ def issue_certificate(
 
 
 @router.get("/verify/{code}", response_model=CertificateVerifyOut)
-def verify_certificate(code: str, db: Session = Depends(get_db)) -> CertificateVerifyOut:
+def verify_certificate(
+    request: Request,
+    # token_urlsafe(16) codes are 22 characters; anything far longer is not a
+    # real code and is rejected before it reaches the database.
+    code: str = Path(min_length=8, max_length=64, pattern=r"^[A-Za-z0-9_-]+$"),
+    db: Session = Depends(get_db),
+) -> CertificateVerifyOut:
     """Public — confirms a certificate by its non-guessable code. Safe fields only."""
+    limit, window = settings.rl_certificate_verify_ip
+    enforce_rate_limit(
+        "certificate_verify:ip", audit_service.client_ip(request) or "unknown", limit, window
+    )
     cert = db.scalar(select(Certificate).where(Certificate.verify_code == code))
     if cert is None:
         raise _NOT_FOUND

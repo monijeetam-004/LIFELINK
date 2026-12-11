@@ -9,6 +9,8 @@ import {
 } from "react";
 
 import { api, toApiError } from "./api";
+import { clearAllDrafts } from "./drafts";
+import { configureTelemetry } from "./product";
 import type { Role, User } from "./types";
 
 export interface RegisterInput {
@@ -25,6 +27,11 @@ interface AuthContextValue {
   register: (input: RegisterInput) => Promise<User>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
+  /** Replace the cached user with a fresh copy returned by the API
+   * (privacy choices, onboarding) without another round trip. */
+  updateUser: (next: User) => void;
+  /** Drop local state after the account was deleted server-side. */
+  forgetUser: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -49,6 +56,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  // Crash reporting and analytics always follow the current user's choices.
+  useEffect(() => {
+    configureTelemetry(user);
+  }, [user]);
 
   // A 401 on any authenticated call after the initial load means the
   // session died server-side mid-use (see lib/api.ts's response
@@ -88,12 +100,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       /* even if the call fails, drop local state */
     }
+    // Unsent drafts can hold health details; never leave them behind on a
+    // shared computer.
+    clearAllDrafts();
+    setUser(null);
+  }, []);
+
+  const updateUser = useCallback((next: User) => setUser(next), []);
+  const forgetUser = useCallback(() => {
+    clearAllDrafts();
     setUser(null);
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, login, register, logout, refresh }),
-    [user, loading, login, register, logout, refresh],
+    () => ({ user, loading, login, register, logout, refresh, updateUser, forgetUser }),
+    [user, loading, login, register, logout, refresh, updateUser, forgetUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

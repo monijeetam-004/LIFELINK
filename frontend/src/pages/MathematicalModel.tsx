@@ -6,7 +6,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import LivePageShell from "../components/live/LivePageShell";
-import { toApiError } from "../lib/api";
+import { ErrorState, LoadingState } from "../components/ui/states";
 import { useAuth } from "../lib/auth";
 import { getPathwayConfig } from "../lib/gapApi";
 
@@ -35,7 +35,8 @@ export default function MathematicalModel() {
       roles={["PATIENT", "FAMILY", "DONOR", "HOSPITAL", "ADMIN"]}
       intro="The model behind pathway planning and forecasting, exactly as implemented, with this deployment's configured values. These are planning assumptions, not measured or clinically validated quantities."
     >
-      {cfg.isError && <p role="alert">{toApiError(cfg.error).detail}</p>}
+      {cfg.isLoading && <LoadingState label="Loading this deployment's model settings…" />}
+      {cfg.isError && <ErrorState error={cfg.error} onRetry={() => void cfg.refetch()} title="Model settings didn't load" />}
       {c && (
         <div className="flex flex-col gap-6">
           <section aria-labelledby="m-graph">

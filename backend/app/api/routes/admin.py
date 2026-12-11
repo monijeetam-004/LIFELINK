@@ -255,6 +255,13 @@ def reactivate_user(
     db: Session = Depends(get_db),
 ) -> User:
     target = _get_target_user(db, user_id)
+    if target.deleted_at is not None:
+        # The person erased their account; their data is gone and the row
+        # only exists for the audit trail. It can't be brought back.
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This account was deleted by its owner and can't be reactivated.",
+        )
     target.is_active = True
     target.suspended_reason = None
     target.suspended_at = None

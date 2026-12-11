@@ -1,5 +1,5 @@
 import { type ReactNode } from "react";
-import { Menu } from "lucide-react";
+import { MenuMorphIcon } from "../ui/motion";
 import NotificationsBell from "../NotificationsBell";
 
 /**
@@ -12,29 +12,33 @@ export default function Topbar({
   title,
   onMenuClick,
   actions,
+  menuOpen = false,
 }: {
   title: string;
   onMenuClick?: () => void;
   actions?: ReactNode;
+  menuOpen?: boolean;
 }) {
   return (
-    <header className="sticky top-0 z-30 h-16 bg-surface/90 backdrop-blur-md border-b border-border-subtle flex items-center justify-between px-margin-mobile md:px-margin-desktop gap-4">
+    <header className="sticky top-0 z-30 h-16 bg-background/95 border-b border-outline-variant flex items-center justify-between px-margin-mobile md:px-margin-desktop gap-4">
       <div className="flex items-center gap-3 min-w-0">
         {onMenuClick && (
           <button
             type="button"
             onClick={onMenuClick}
-            className="md:hidden p-2 -ml-2 rounded-full text-on-surface-variant hover:bg-surface-container-low"
-            aria-label="Open navigation menu"
+            data-mobile-nav-trigger
+            className="md:hidden grid h-10 w-10 -ml-2 place-items-center rounded text-on-surface-variant hover:bg-surface-container-low"
+            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={menuOpen}
           >
-            <Menu className="h-5 w-5" />
+            <MenuMorphIcon open={menuOpen} />
           </button>
         )}
-        <h1 className="font-headline-md text-headline-md text-on-surface truncate">{title}</h1>
+        <h1 className="text-[20px] font-bold tracking-tight text-on-surface truncate" style={{ viewTransitionName: "page-title" }}>{title}</h1>
       </div>
       <div className="flex items-center gap-2 flex-shrink-0">
         {actions}
-        <NotificationsBell buttonClassName="relative p-2 text-on-surface-variant hover:bg-surface-container rounded-full transition-all" />
+        <NotificationsBell buttonClassName="relative p-2 text-on-surface-variant hover:bg-surface-container rounded transition-colors" />
       </div>
     </header>
   );

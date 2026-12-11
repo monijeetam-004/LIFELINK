@@ -27,6 +27,8 @@ def create_session(user_id: uuid.UUID, ip: str | None, user_agent: str | None) -
         mapping={
             "user_id": str(user_id),
             "issued_at": utcnow().isoformat(),
+            # last authenticated activity; drives the privileged-role idle limit
+            "last_seen": utcnow().isoformat(),
             "ip": ip or "",
             "user_agent": (user_agent or "")[:400],
         },
@@ -56,6 +58,7 @@ def touch_session(sid: str, user_id: uuid.UUID) -> None:
     """
     ttl = settings.session_ttl_seconds
     pipe = redis_client.pipeline()
+    pipe.hset(f"{_SESSION}{sid}", "last_seen", utcnow().isoformat())
     pipe.expire(f"{_SESSION}{sid}", ttl)
     pipe.expire(f"{_USER_SESSIONS}{user_id}", ttl)
     pipe.execute()

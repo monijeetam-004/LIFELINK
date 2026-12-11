@@ -5074,7 +5074,7 @@ ConnectionRefusedError: [Errno 111] Connection refused
 2026-11-03 06:06:30,322 INFO     [-] lifelink.access: GET /certificates -> 200 (10.0ms)
 2026-11-03 06:06:30,322 INFO     [-] uvicorn.access: 127.0.0.1:34130 - "GET /certificates HTTP/1.1" 200
 2026-11-03 06:06:30,355 INFO     [-] lifelink.access: GET /certificates/{certificate_id}/download -> 200 (8.1ms)
-2026-11-03 06:06:30,355 INFO     [-] uvicorn.access: 127.0.0.1:34132 - "GET /certificates/c7cce98d-c2f8-4309-b327-870fbcce9428/download?token=1793686590.0cbadb624db1bf5e138f4831abc6cd94a1b2288735d09142071cca32e4d19bd0 HTTP/1.1" 200
+2026-11-03 06:06:30,355 INFO     [-] uvicorn.access: 127.0.0.1:34132 - "GET /certificates/c7cce98d-c2f8-4309-b327-870fbcce9428/download?token=REDACTED HTTP/1.1" 200
 2026-11-03 06:06:30,807 WARNING  [c34159e8-cab2-4ef1-a025-7cb703625442] lifelink.email: inline email delivery failed for q***@example.com (subject_len=26)
 Traceback (most recent call last):
   File "/home/claude/lifelink/LIFELINK/backend/app/services/email_service.py", line 106, in deliver

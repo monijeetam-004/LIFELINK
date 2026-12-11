@@ -54,14 +54,23 @@ export default function ScenarioForm({
         <label className="flex flex-col gap-1 text-body-sm">
           Deliver to facility
           <select className={field} value={dest} onChange={(e) => setDest(e.target.value)} required>
-            <option value="">Choose…</option>
+            <option value="">{directory.isLoading ? "Loading facilities…" : directory.isError ? "Couldn't load facilities" : "Choose…"}</option>
             {(directory.data ?? []).map((f) => (
               <option key={f.id} value={f.id}>{f.name ?? f.id.slice(0, 8)}{f.city ? ` — ${f.city}` : ""}</option>
             ))}
           </select>
         </label>
       ) : (
-        <p className="text-body-sm self-end">Deliver to: <strong>{mine.data?.name ?? "your facility"}</strong></p>
+        <p className="text-body-sm self-end">
+          Deliver to:{" "}
+          <strong>{mine.isLoading ? "loading…" : mine.data?.name ?? "your facility"}</strong>
+          {mine.isError && (
+            <span role="alert" className="block text-error">
+              Your facility didn't load.{" "}
+              <button type="button" className="underline" onClick={() => void mine.refetch()}>Try again</button>
+            </span>
+          )}
+        </p>
       )}
       <label className="flex flex-col gap-1 text-body-sm">
         Patient blood type

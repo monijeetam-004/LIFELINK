@@ -84,7 +84,9 @@ def get_driver() -> Driver:
                     settings.neo4j_username,
                     settings.neo4j_password,
                 )
-                assert uri is not None and username is not None and password is not None
+                if uri is None or username is None or password is None:
+                    # explicit (not assert, which `python -O` strips)
+                    raise GraphUnavailableError("Neo4j is not configured")
                 try:
                     _driver = GraphDatabase.driver(
                         uri,

@@ -1,5 +1,7 @@
-import { lazy, Suspense } from "react";
-import { Routes, Route, Link, Navigate } from "react-router-dom";
+import { lazy, Suspense, useEffect } from "react";
+import { Routes, Route, Link, Navigate, useLocation } from "react-router-dom";
+import { track } from "./lib/product";
+import { useNavDirection, useRevealObserver } from "./lib/motion";
 
 import RequireAuth from "./components/RequireAuth";
 import OfflineBanner from "./components/OfflineBanner";
@@ -70,6 +72,8 @@ const Profile = lazy(() => import("./pages/shared/Profile"));
 const Settings = lazy(() => import("./pages/shared/Settings"));
 const NotificationsCenter = lazy(() => import("./pages/shared/NotificationsCenter"));
 const HelpAndLegal = lazy(() => import("./pages/shared/HelpAndLegal"));
+const Privacy = lazy(() => import("./pages/legal/Privacy"));
+const Terms = lazy(() => import("./pages/legal/Terms"));
 const StrategyLab = lazy(() => import("./pages/shared/StrategyLab"));
 const FindDonor = lazy(() => import("./pages/patient/FindDonor"));
 const EmergencySosTracking = lazy(() => import("./pages/patient/EmergencySosTracking"));
@@ -91,6 +95,7 @@ const DonationReviews = lazy(() => import("./pages/hospital/DonationReviews"));
 const VerificationsQueue = lazy(() => import("./pages/admin/VerificationsQueue"));
 const UserManagement = lazy(() => import("./pages/admin/UserManagement"));
 const AdminAnalytics = lazy(() => import("./pages/admin/AdminAnalytics"));
+const ProductHealth = lazy(() => import("./pages/admin/ProductHealth"));
 const TransportRoutes = lazy(() => import("./pages/admin/TransportRoutes"));
 const AdminShipments = lazy(() => import("./pages/admin/AdminShipments"));
 const AdminFacilities = lazy(() => import("./pages/admin/AdminFacilities"));
@@ -107,12 +112,27 @@ const OfflinePage = lazy(() => import("./pages/errors/OfflinePage"));
  * by the browser after that). Deliberately plain: this is route-transition
  * chrome, not a page's own loading state, so it must not fight with any
  * page's existing internal loading/skeleton UI. */
+/** Skeleton of a generic page (header, stat row, two panels) while a lazy
+ * route's code arrives, so the layout doesn't jump when it does. */
 function RouteLoadingFallback() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <span className="text-on-surface-variant font-body-md" role="status" aria-live="polite">
-        Loading…
-      </span>
+    <div className="min-h-screen bg-background px-5 py-6 md:px-12" role="status" aria-live="polite">
+      <span className="sr-only">Loading…</span>
+      <div aria-hidden="true" className="mx-auto max-w-container-max">
+        <div className="flex items-center justify-between">
+          <div className="skeleton h-7 w-56" />
+          <div className="skeleton h-9 w-28" />
+        </div>
+        <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="skeleton h-24" />
+          ))}
+        </div>
+        <div className="mt-6 grid gap-4 lg:grid-cols-3">
+          <div className="skeleton h-64 lg:col-span-2" />
+          <div className="skeleton h-64" />
+        </div>
+      </div>
     </div>
   );
 }
@@ -149,11 +169,14 @@ const NAV = [
   { path: "/admin/shipments", label: "Admin — Shipments & Chain of Custody", group: "Dashboards" },
   { path: "/admin/audit-feed", label: "Admin — Audit Feed", group: "Dashboards" },
   { path: "/admin/analytics", label: "Admin — Analytics & Certificates Registry", group: "Dashboards" },
+  { path: "/admin/product-health", label: "Admin — Product health (feedback, crashes, usage)", group: "Dashboards" },
   { path: "/profile", label: "Profile", group: "Shared" },
   { path: "/settings", label: "Settings", group: "Shared" },
   { path: "/notifications", label: "Notifications", group: "Shared" },
   { path: "/help", label: "Help & Support", group: "Shared" },
   { path: "/legal", label: "Legal & Privacy", group: "Shared" },
+  { path: "/privacy", label: "Privacy notice", group: "Shared" },
+  { path: "/terms", label: "Terms of use", group: "Shared" },
   { path: "/decision-transparency", label: "Decision Transparency — Why Not Others", group: "Decision Support" },
   { path: "/mathematical-model", label: "Mathematical Model", group: "Decision Support" },
   { path: "/graph-engine", label: "Graph Decision Engine", group: "Decision Support" },
@@ -181,7 +204,7 @@ function DevIndex() {
           <h2 className="font-headline-md text-lg mb-3 text-on-surface">{g}</h2>
           <div className="flex flex-col gap-2">
             {NAV.filter((n) => n.group === g).map((n) => (
-              <Link key={n.path} to={n.path} className="text-secondary hover:underline">
+              <Link viewTransition key={n.path} to={n.path} className="text-secondary hover:underline">
                 {n.label} <span className="text-on-surface-variant text-sm">({n.path})</span>
               </Link>
             ))}
@@ -192,7 +215,25 @@ function DevIndex() {
   );
 }
 
+/** Redesign motion wiring: scroll reveal for every `[data-reveal]` and the
+ * direction of page slides (see lib/motion.ts and the motion layer in index.css). */
+function useMotionWiring() {
+  useRevealObserver();
+  useNavDirection();
+}
+
+/** Opt-in page-view analytics: lib/product's track() records nothing unless
+ * the signed-in user agreed, and stores only the route pattern. */
+function usePageViews() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    track("page_view", pathname);
+  }, [pathname]);
+}
+
 export default function App() {
+  useMotionWiring();
+  usePageViews();
   return (
     <>
       <OfflineBanner />
@@ -230,6 +271,8 @@ export default function App() {
       <Route path="/help" element={<HelpAndLegal />} />
       <Route path="/legal" element={<HelpAndLegal />} />
       <Route path="/legal/:section" element={<HelpAndLegal />} />
+      <Route path="/privacy" element={<Privacy />} />
+      <Route path="/terms" element={<Terms />} />
 
       {/* Guarded — role dashboards (backend authorization is authoritative) */}
       <Route
@@ -453,6 +496,14 @@ export default function App() {
         element={
           <RequireAuth roles={["ADMIN"]}>
             <AdminAnalytics />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/admin/product-health"
+        element={
+          <RequireAuth roles={["ADMIN"]}>
+            <ProductHealth />
           </RequireAuth>
         }
       />

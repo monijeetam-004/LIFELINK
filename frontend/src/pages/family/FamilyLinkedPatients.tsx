@@ -65,7 +65,7 @@ export default function FamilyLinkedPatients() {
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-30 h-16 bg-surface/90 backdrop-blur-md border-b border-border-subtle flex items-center justify-between px-margin-mobile md:px-margin-desktop">
         <div className="flex items-center gap-4">
-          <Link
+          <Link viewTransition
             to="/family"
             aria-label="Back to dashboard"
             className="p-2 rounded-full hover:bg-surface-container-low text-on-surface-variant"
@@ -215,7 +215,7 @@ function LinkList({
             <div className="flex items-center justify-between gap-4">
               <div className="min-w-0">
                 {linkToDetail ? (
-                  <Link
+                  <Link viewTransition
                     to={`/family/patients/${l.patient_user_id}`}
                     className="font-label-md text-label-md text-on-surface hover:underline truncate block"
                   >

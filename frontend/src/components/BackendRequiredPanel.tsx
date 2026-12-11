@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Icon } from "./ui/Icon";
 
 /**
  * Honest "no backend yet" placeholder used across the admin portal.
@@ -35,7 +36,7 @@ export default function BackendRequiredPanel({
       } ${className}`}
     >
       <div className="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant">
-        <span aria-hidden="true" className="material-symbols-outlined text-[24px]">{icon}</span>
+        <Icon name={icon} className="text-[24px]" />
       </div>
       <div className="flex flex-col gap-space-1 max-w-lg">
         <span className="font-title-md text-title-md text-on-surface">{title}</span>

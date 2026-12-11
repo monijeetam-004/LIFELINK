@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from "react";
 import GenericError from "../pages/errors/GenericError";
+import { reportError } from "../lib/product";
 
 interface Props {
   children: ReactNode;
@@ -19,6 +20,11 @@ export default class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, info: { componentStack: string }) {
     console.error("Uncaught render error:", error, info.componentStack);
+    // Crash reporting (launch checklist item 15): scrubbed, self-hosted,
+    // and skipped when the user switched crash reports off.
+    const withComponent = new Error(error.message);
+    withComponent.stack = `${error.stack ?? error.message}\n--- component stack ---${info.componentStack}`;
+    reportError("render", withComponent);
   }
 
   render() {

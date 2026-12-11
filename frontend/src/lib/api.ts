@@ -31,7 +31,8 @@ api.interceptors.request.use((config) => {
 /** Endpoints where a 401 is an expected, normal outcome — never a "session
  * expired" event (the initial /auth/me probe on load, and bad-credential
  * responses from login/register itself). */
-const SESSION_CHECK_PATHS = ["/auth/me", "/auth/session", "/auth/login", "/auth/register", "/auth/logout"];
+// "/account/delete" answers 401 for a mistyped password -- the session is fine.
+const SESSION_CHECK_PATHS = ["/auth/me", "/auth/session", "/auth/login", "/auth/register", "/auth/logout", "/account/delete"];
 
 api.interceptors.response.use(
   (res) => res,

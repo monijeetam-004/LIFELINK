@@ -43,6 +43,7 @@ import {
   type BloodType,
 } from "../../lib/domain";
 import { COMPONENTS, COMPONENT_LABEL, type Component } from "../../lib/gapApi";
+import { Icon } from "../../components/ui/Icon";
 
 const SOURCE_LABEL: Record<string, string> = {
   GRAPH: "Live Neo4j graph traversal",
@@ -164,9 +165,7 @@ export default function ResourcePathways() {
                   isGraph ? "bg-success text-on-primary" : "bg-warning text-on-primary"
                 }`}
               >
-                <span aria-hidden="true" className="material-symbols-outlined text-[16px]">
-                  {isGraph ? "hub" : "warning"}
-                </span>
+                <Icon name={isGraph ? "hub" : "warning"} className="text-[16px]" />
                 {SOURCE_LABEL[data.pathway_source] ?? data.pathway_source}
               </span>
               <span className="font-body-sm text-body-sm text-on-surface-variant">
@@ -272,11 +271,11 @@ export default function ResourcePathways() {
                 touch your facility directly.
               </p>
             </div>
-            <Link
+            <Link viewTransition
               to="/hospital/shipments"
               className="shrink-0 px-4 py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md flex items-center gap-2 hover:opacity-90"
             >
-              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">local_shipping</span>
+              <Icon name="local_shipping" className="text-[18px]" />
               Shipments & chain of custody
             </Link>
           </div>

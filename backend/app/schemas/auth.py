@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import uuid
+from datetime import datetime
 from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, field_validator
@@ -102,6 +103,11 @@ class UserOut(BaseModel):
     role: UserRole
     is_email_verified: bool
     is_active: bool
+    # Launch checklist (Dec 2026)
+    onboarding_completed_at: datetime | None = None
+    analytics_consent: bool | None = None
+    crash_reports_enabled: bool = True
+    is_beta_tester: bool = False
 
 
 class MessageOut(BaseModel):

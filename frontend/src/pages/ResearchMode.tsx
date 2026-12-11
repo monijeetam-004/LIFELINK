@@ -30,7 +30,7 @@ export default function ResearchMode() {
         <>
           The same request planned under each urgency strategy, side by side, by the live engine.
           Donor-ranking strategies are compared in the{" "}
-          <Link to="/matching/strategy-lab" className="text-primary underline">Strategy Lab</Link>.
+          <Link viewTransition to="/matching/strategy-lab" className="text-primary underline">Strategy Lab</Link>.
         </>
       }
     >
